@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NumPy for Analysis · Rolling Windows, Percentiles, Z-scores, Correlation — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --yellow:#E0A800;--yellow-light:#FFF8E1;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content h2 em{font-style:normal;color:var(--orange-light)}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+.plot-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;margin-bottom:1rem}
+.plot-card-title{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--navy);text-align:center;margin-bottom:.4rem}
+.plot-card-sub{font-size:.72rem;color:var(--text-muted);text-align:center;margin-bottom:.7rem;font-style:italic}
+
+/* Slider */
+.slider-row{display:grid;grid-template-columns:160px 1fr 100px;gap:1rem;align-items:center;margin-bottom:.8rem}
+@media(max-width:680px){.slider-row{grid-template-columns:1fr;gap:.3rem}}
+.slider-row label{font-size:.78rem;color:var(--text-secondary);font-weight:600;font-family:'JetBrains Mono',monospace}
+.slider-row input[type=range]{width:100%;-webkit-appearance:none;height:6px;background:linear-gradient(to right,var(--orange-light),var(--orange));border-radius:3px;outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer}
+.slider-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--orange);text-align:right}
+
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin-bottom:1rem}
+.stat-tile{background:#fff;border:1px solid var(--border);border-radius:6px;padding:.7rem .9rem;text-align:center}
+.stat-tile-lab{font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.stat-tile-val{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--navy)}
+.stat-tile.hi .stat-tile-val{color:var(--red)}
+.stat-tile.gd .stat-tile-val{color:var(--green)}
+
+.readout{background:var(--bg-light);padding:.7rem 1rem;border-radius:5px;border-left:2px solid var(--orange);font-size:.85rem;color:var(--text-secondary);line-height:1.55;margin-top:.6rem}
+.readout strong{color:var(--navy);font-weight:600}
+
+.tab-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.tab{padding:.55rem 1rem;border-radius:8px;border:1.5px solid var(--border);background:#fff;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.tab:hover{border-color:var(--orange);color:var(--orange)}
+.tab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* heatmap reuse */
+.heat-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:760px){.heat-wrap{grid-template-columns:1fr}}
+.heat-grid{display:grid;gap:2px;background:var(--border);padding:2px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+.heat-cell{padding:.55rem .3rem;text-align:center;font-weight:600;cursor:pointer;transition:all .2s;background:#fff;color:var(--navy);border-radius:2px;position:relative}
+.heat-cell:hover{outline:2px solid var(--orange);z-index:2}
+.heat-cell.diag{background:#444;color:#fff}
+.heat-cell.label{cursor:default;background:var(--bg-light);font-weight:700;font-size:.62rem;text-transform:uppercase;letter-spacing:.04em;color:var(--navy)}
+.heat-cell.selected{outline:3px solid var(--orange);z-index:3}
+.heat-side{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem}
+.heat-side-head{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.6rem;text-align:center}
+.heat-pair{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--navy);font-weight:700;text-align:center;margin-bottom:.4rem;min-height:1.2rem}
+.heat-corr{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;text-align:center;margin-bottom:.5rem;color:var(--orange)}
+.heat-corr.pos{color:var(--green)}
+.heat-corr.neg{color:var(--red)}
+.heat-scatter{width:100%;height:160px}
+.heat-note{font-size:.78rem;color:var(--text-secondary);line-height:1.5;margin-top:.6rem;padding:.55rem .7rem;background:var(--bg-light);border-radius:5px;border-left:2px solid var(--orange)}
+.heat-legend{display:flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.7rem;color:var(--text-muted);justify-content:center}
+.heat-legend-bar{flex:1;max-width:200px;height:14px;border-radius:3px;background:linear-gradient(to right,#3B7DD8,#fff,#E5484D)}
+
+/* code, try-it, footer */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none;white-space:pre}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}.code-block .fn{color:#7FDBCA}.code-block .str{color:#F5C518}.code-block .num{color:#A5D6FF}.code-block .com{color:#7E8AA0;font-style:italic}.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+.try-it code{background:var(--bg-light);padding:.1rem .3rem;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}.header-logo{width:42px;height:64px}.header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}.lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}.lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>07</span></div>
+    <div class="header-title">NumPy for Analysis</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · Find the signal in the noise</div>
+  <h1>From a stream of numbers to <em>actionable insight</em></h1>
+  <p class="hero-sub">Real-world numerical data — sensor readings, stock prices, latencies — comes noisy, drifting, and full of outliers. NumPy gives you four core moves to extract meaning: smooth with rolling windows, summarise with percentiles, flag outliers with z-scores, and find relationships with correlation matrices. Learn each by watching it work on the same kind of data engineers and analysts wrestle with every day.</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">📡</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You monitor <em>SunMetal Works</em> — 100 IoT sensors plus a 6-stock portfolio</h2>
+      <p>A factory floor sensor pings temperature every minute. A finance desk tracks daily returns for six tickers. Both produce streams of numbers that are useless raw — too jittery, too long, too many. Your job: smooth the noise to see trends, summarise with percentiles instead of just averages, catch outliers before they become incidents, and map how the six stocks move together.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — ROLLING WINDOWS -->
+  <section class="lesson" id="lesson-roll">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>Rolling windows</div>
+      <h2>Smooth out the noise — see the trend underneath</h2>
+      <p class="lesson-intro">A raw sensor stream wiggles every second. A 60-minute <strong>rolling mean</strong> replaces each point with the average of its neighbours, hiding the jitter and revealing the underlying drift. The window size is your dial: small windows preserve detail, large windows show the long arc.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The technique:</strong> for each point in time, look at the last N readings and average them. <code>np.convolve</code> or <code>pd.Series.rolling(N).mean()</code> does it for you. The first N−1 points are skipped because there's no full window yet. Move the slider — watch a chaotic temperature trace become a clean trend.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Move the window size — see noise fade, trend emerge</div>
+
+        <div class="plot-card">
+          <div class="plot-card-title">Sensor #47 · Temperature stream (°C, last 240 min)</div>
+          <div class="plot-card-sub" id="rollSub">Raw reading every minute · rolling mean overlaid with window = 1 (no smoothing)</div>
+          <svg id="rollSvg" viewBox="0 0 700 280" preserveAspectRatio="xMidYMid meet" style="width:100%;height:280px"></svg>
+        </div>
+
+        <div class="slider-row">
+          <label>window =</label>
+          <input type="range" id="rollSlide" min="1" max="60" value="1" oninput="renderRoll()">
+          <div class="slider-val"><span id="rollVal">1</span> min</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-tile"><div class="stat-tile-lab">raw std (jitter)</div><div class="stat-tile-val">3.84°C</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">smoothed std</div><div class="stat-tile-val" id="rollStd">3.84°C</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">peak reading</div><div class="stat-tile-val" id="rollPeak">—</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">smoothed peak</div><div class="stat-tile-val" id="rollPeakS">—</div></div>
+        </div>
+
+        <div class="readout" id="rollNote"><strong>Window = 1:</strong> no smoothing yet — you're looking at every individual reading. The chart is dominated by noise. Push the slider right to start averaging.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeRoll',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeRoll"><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="com"># temps is a 1-D array of 240 temperature readings (one per minute)</span>
+window = <span class="num">30</span>
+
+<span class="com"># Method 1 — NumPy convolution (fastest)</span>
+kernel = np.<span class="fn">ones</span>(window) / window
+smoothed = np.<span class="fn">convolve</span>(temps, kernel, mode=<span class="str">'valid'</span>)
+
+<span class="com"># Method 2 — pandas, easier to read</span>
+smoothed = pd.<span class="fn">Series</span>(temps).<span class="fn">rolling</span>(window).<span class="fn">mean</span>()
+
+<span class="com"># Compare jitter before and after</span>
+<span class="fn">print</span>(<span class="str">'Raw std:'</span>,      temps.<span class="fn">std</span>().<span class="fn">round</span>(<span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">'Smoothed std:'</span>, smoothed.<span class="fn">std</span>().<span class="fn">round</span>(<span class="num">2</span>))</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Window size is a tradeoff, not a setting</h4>
+        <p>A 5-minute window catches short spikes but stays noisy. A 60-minute window is smooth but lags real change by half an hour. For incident detection, smaller; for trend reporting, larger. Pick window = the timescale of the decision you're making.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — PERCENTILES -->
+  <section class="lesson" id="lesson-pct">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>Percentiles</div>
+      <h2>The mean lies. The percentile tells the truth.</h2>
+      <p class="lesson-intro">"Average response time was 240 ms." Reassuring — until you learn 1% of users waited 8 seconds. Percentiles answer <em>"what's the value below which X% of observations fall?"</em>, and they're the only honest way to talk about distributions with tails. <code>np.percentile</code> is the workhorse.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The vocabulary:</strong> <code>p50</code> = median (half are below). <code>p99</code> = the value 99% of points stay under — the "tail" everyone remembers. <code>p25</code>/<code>p75</code> = the middle half. Drag the cutoff slider to see how many observations fall under each percentile in real time.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Drag the cutoff — see the percentile rank update live</div>
+
+        <div class="plot-card">
+          <div class="plot-card-title">API response latency · 5,000 requests today</div>
+          <div class="plot-card-sub">Histogram of response times (ms) · percentile markers at p25/p50/p75/p99</div>
+          <svg id="pctSvg" viewBox="0 0 700 280" preserveAspectRatio="xMidYMid meet" style="width:100%;height:280px"></svg>
+        </div>
+
+        <div class="slider-row">
+          <label>cutoff (ms) =</label>
+          <input type="range" id="pctSlide" min="40" max="2200" value="500" oninput="renderPct()">
+          <div class="slider-val"><span id="pctVal">500</span> ms</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-tile"><div class="stat-tile-lab">p25</div><div class="stat-tile-val" id="p25">—</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">p50 (median)</div><div class="stat-tile-val" id="p50">—</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">p75</div><div class="stat-tile-val" id="p75">—</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">p99</div><div class="stat-tile-val hi" id="p99">—</div></div>
+        </div>
+
+        <div class="readout" id="pctNote"><strong>What this tells ops:</strong> the mean is heavily influenced by the slow tail. The p99 — the value 1% of requests exceed — is what your slowest users actually feel.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codePct',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codePct"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+latency = np.<span class="fn">array</span>([...])   <span class="com"># 5,000 response times in ms</span>
+
+<span class="com"># Single percentile</span>
+p99 = np.<span class="fn">percentile</span>(latency, <span class="num">99</span>)
+<span class="fn">print</span>(<span class="str">f'99% of requests finished under {p99:.0f} ms'</span>)
+
+<span class="com"># Many percentiles at once — vectorised</span>
+qs = np.<span class="fn">percentile</span>(latency, [<span class="num">25</span>, <span class="num">50</span>, <span class="num">75</span>, <span class="num">95</span>, <span class="num">99</span>])
+<span class="fn">print</span>(<span class="str">'p25 p50 p75 p95 p99 →'</span>, qs)
+
+<span class="com"># IQR — Inter-Quartile Range, robust spread</span>
+iqr = np.<span class="fn">percentile</span>(latency, <span class="num">75</span>) - np.<span class="fn">percentile</span>(latency, <span class="num">25</span>)
+
+<span class="com"># What percentile is a specific cutoff?</span>
+<span class="kw">from</span> scipy.stats <span class="kw">import</span> percentileofscore
+rank = <span class="fn">percentileofscore</span>(latency, <span class="num">500</span>)
+<span class="fn">print</span>(<span class="str">f'500 ms is the p{rank:.1f}'</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>"Average" is rarely what stakeholders should care about</h4>
+        <p>SLAs are written in p95 or p99 because the average user never sees the average. Whenever someone says "the average is fine", ask for the p99 — it's the only number that tells you about the unhappy minority.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — Z-SCORES -->
+  <section class="lesson" id="lesson-z">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Z-scores</div>
+      <h2>Outlier detection that adapts to your data</h2>
+      <p class="lesson-intro">"Anything over 80°C is anomalous" — fine, until you switch sensors and 80°C is normal. A <strong>z-score</strong> measures how many standard deviations a reading sits from the mean. The threshold (typically |z| &gt; 2 or 3) stays the same; the data sets its own scale.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The formula:</strong> <code>z = (x − μ) / σ</code>. A z of 0 is dead average. A z of 2 means "2 standard deviations above the mean" — roughly the top 2.5%. A z of 3+ is the rarefied tail; usually worth investigating. Move the threshold slider — watch points light up red as they cross the line.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Drag the threshold — count outliers in real time</div>
+
+        <div class="plot-card">
+          <div class="plot-card-title">Sensor #47 · One hour of readings (3,600 samples)</div>
+          <div class="plot-card-sub" id="zSub">Each dot = one reading · red = beyond ±2.0σ from the mean</div>
+          <svg id="zSvg" viewBox="0 0 700 300" preserveAspectRatio="xMidYMid meet" style="width:100%;height:300px"></svg>
+        </div>
+
+        <div class="slider-row">
+          <label>|z| threshold =</label>
+          <input type="range" id="zSlide" min="10" max="40" value="20" oninput="renderZ()">
+          <div class="slider-val">±<span id="zVal">2.0</span>σ</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-tile"><div class="stat-tile-lab">mean (μ)</div><div class="stat-tile-val" id="zMean">—</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">std (σ)</div><div class="stat-tile-val" id="zStd">—</div></div>
+          <div class="stat-tile hi"><div class="stat-tile-lab">outliers flagged</div><div class="stat-tile-val" id="zOut">—</div></div>
+          <div class="stat-tile"><div class="stat-tile-lab">% of total</div><div class="stat-tile-val" id="zPct">—</div></div>
+        </div>
+
+        <div class="readout" id="zNote"><strong>At |z| &gt; 2:</strong> roughly 5% of values from a normal distribution land here by chance. Useful as a "look at this" filter — not as a "fire an alarm" trigger on its own.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeZ',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeZ"><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+readings = np.<span class="fn">array</span>([...])   <span class="com"># sensor readings</span>
+
+<span class="com"># Compute z-scores — vectorised over the whole array</span>
+z = (readings - readings.<span class="fn">mean</span>()) / readings.<span class="fn">std</span>()
+
+<span class="com"># Flag outliers beyond ±2σ</span>
+outliers = readings[np.<span class="fn">abs</span>(z) &gt; <span class="num">2</span>]
+<span class="fn">print</span>(<span class="str">f'{len(outliers)} of {len(readings)} flagged'</span>)
+
+<span class="com"># Robust alternative: use median + MAD instead of mean + std</span>
+<span class="com"># — far less affected by the outliers themselves</span>
+med = np.<span class="fn">median</span>(readings)
+mad = np.<span class="fn">median</span>(np.<span class="fn">abs</span>(readings - med))
+z_robust = <span class="num">0.6745</span> * (readings - med) / mad
+flagged = readings[np.<span class="fn">abs</span>(z_robust) &gt; <span class="num">3.5</span>]</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The chicken-and-egg of z-scores</h4>
+        <p>If your sensor has a sudden permanent shift, the new "normal" pulls the mean up — and the old normal looks like an outlier. For drifting data, compute z-scores over a <em>rolling window</em>: each point compared to its recent history, not the all-time mean. This is when rolling windows and z-scores team up.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 4 — CORRELATION MATRIX (FINANCIAL) -->
+  <section class="lesson" id="lesson-corr">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">4</span>Correlation matrices</div>
+      <h2>How a portfolio's pieces move together</h2>
+      <p class="lesson-intro">Holding six stocks doesn't mean six bets — if they all move together, you've made one. <code>np.corrcoef</code> computes the matrix of pairwise correlations for you. Two stocks at +0.9 add almost no diversification; two at near 0 do.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Reading the matrix:</strong> values from −1 to +1. <strong>+1</strong> = perfect lockstep, <strong>0</strong> = no relationship, <strong>−1</strong> = perfect mirror. Diagonal is always 1 (each stock with itself). Click any non-diagonal cell to see the return-vs-return scatter and what it means for portfolio risk.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click any cell — see the daily-return scatter behind that number</div>
+
+        <div class="heat-wrap">
+          <div>
+            <div class="heat-grid" id="corrGrid"></div>
+            <div class="heat-legend">
+              <span>−1</span>
+              <div class="heat-legend-bar"></div>
+              <span>+1</span>
+            </div>
+          </div>
+          <div class="heat-side">
+            <div class="heat-side-head">Pair detail (daily returns)</div>
+            <div class="heat-pair" id="corrPair">click a cell →</div>
+            <div class="heat-corr" id="corrVal">—</div>
+            <svg id="corrScatter" class="heat-scatter" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="heat-note" id="corrNote">Click a cell on the left to see the daily returns scatter and the portfolio implication of that correlation.</div>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeCorr',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeCorr"><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="com"># prices.shape == (252, 6)  — one year of daily closes, 6 tickers</span>
+returns = np.<span class="fn">diff</span>(np.<span class="fn">log</span>(prices), axis=<span class="num">0</span>)   <span class="com"># log-returns</span>
+
+<span class="com"># NumPy expects variables as ROWS — so transpose</span>
+corr = np.<span class="fn">corrcoef</span>(returns.T)             <span class="com"># 6 × 6 matrix</span>
+<span class="fn">print</span>(corr.<span class="fn">round</span>(<span class="num">2</span>))
+
+<span class="com"># Easier: hand it to pandas for nice labels</span>
+df = pd.<span class="fn">DataFrame</span>(returns, columns=tickers)
+corr = df.<span class="fn">corr</span>()                          <span class="com"># labelled DataFrame</span>
+
+<span class="com"># Highest off-diagonal correlation = least diversified pair</span>
+np.<span class="fn">fill_diagonal</span>(corr.values, <span class="num">0</span>)
+i, j = np.<span class="fn">unravel_index</span>(corr.values.<span class="fn">argmax</span>(), corr.shape)
+<span class="fn">print</span>(<span class="str">f'Most-correlated pair: {tickers[i]} &amp; {tickers[j]}'</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Correlations move when the market moves</h4>
+        <p>In calm markets, sectors decorrelate. In a crash, "everything goes to 1" — every asset falls together and diversification disappears precisely when you need it. Run <code>np.corrcoef</code> on rolling 60-day windows to see this in action. The matrix isn't a constant; it's a story.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-nav">
+  <a href="06-seaborn-statistical.html" class="footer-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">← Seaborn for Stats</div>
+    </div>
+  </a>
+  <a href="08-automated-reporting.html" class="footer-link next">
+    <div>
+      <div class="footer-link-meta">Next up</div>
+      <div class="footer-link-title">Automated Reporting →</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+function toggleCode(id, btn){
+  document.getElementById(id).classList.toggle('show');
+  btn.classList.toggle('open');
+}
+function mulberry32(a){return function(){var t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ========== LESSON 1 — ROLLING ========== */
+// 240-minute synthetic temperature: rising trend + sinusoidal cycle + noise + a spike
+const tempStream = (function(){
+  const r = mulberry32(11);
+  const out = [];
+  for(let i=0;i<240;i++){
+    const trend = 62 + i*0.04;                 // slow rise
+    const cycle = 5*Math.sin(i*Math.PI/60);    // 2-hour cycle
+    const noise = (r()-0.5)*8;                 // ±4°C jitter
+    const spike = (i===165) ? 18 : (i===166?14:(i===167?9:0));  // a real anomaly
+    out.push(trend + cycle + noise + spike);
+  }
+  return out;
+})();
+
+function rollingMean(arr, w){
+  if(w<=1) return arr.slice();
+  const out = new Array(arr.length).fill(null);
+  let sum = 0;
+  for(let i=0;i<arr.length;i++){
+    sum += arr[i];
+    if(i>=w) sum -= arr[i-w];
+    if(i>=w-1) out[i] = sum/w;
+  }
+  return out;
+}
+function std(arr){
+  const v = arr.filter(x=>x!==null);
+  const m = v.reduce((a,b)=>a+b,0)/v.length;
+  return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length);
+}
+
+function renderRoll(){
+  const w = +document.getElementById('rollSlide').value;
+  document.getElementById('rollVal').textContent = w;
+  const sm = rollingMean(tempStream, w);
+  const smValid = sm.filter(x=>x!==null);
+
+  document.getElementById('rollStd').textContent = std(smValid).toFixed(2)+'°C';
+  document.getElementById('rollPeak').textContent = Math.max(...tempStream).toFixed(1)+'°C';
+  document.getElementById('rollPeakS').textContent = (smValid.length?Math.max(...smValid):0).toFixed(1)+'°C';
+
+  document.getElementById('rollSub').textContent = w===1
+    ? 'Raw reading every minute · no smoothing yet'
+    : `Rolling mean overlaid · window = ${w} minutes`;
+
+  const notes = {
+    short: `<strong>Window = ${w} min:</strong> light smoothing. You still see real spikes (like the one around minute 165) but the second-by-second jitter is fading.`,
+    med:   `<strong>Window = ${w} min:</strong> the long-term trend (slow rise + 2-hour cycle) emerges. The spike at minute 165 is now visible as a distinct bump, not lost in noise.`,
+    long:  `<strong>Window = ${w} min:</strong> very smooth, almost flat. Useful for long-arc reporting but the anomaly at minute 165 is now blurred. Lag is large — you'd detect a problem late.`
+  };
+  document.getElementById('rollNote').innerHTML =
+    w===1 ? `<strong>Window = 1:</strong> no smoothing yet — you're looking at every individual reading. The chart is dominated by noise. Push the slider right to start averaging.`
+    : w<10 ? notes.short
+    : w<35 ? notes.med
+    : notes.long;
+
+  // draw
+  const svg = document.getElementById('rollSvg');
+  const W=700, H=280, pad={l:50,r:30,t:25,b:40};
+  const iw = W-pad.l-pad.r, ih = H-pad.t-pad.b;
+  const allVals = tempStream.concat(smValid);
+  const minV = 50, maxV = 95;
+  const xFor = i => pad.l + (i/(tempStream.length-1))*iw;
+  const yFor = v => pad.t + (1-(v-minV)/(maxV-minV))*ih;
+
+  let html = '';
+  // gridlines
+  [55,65,75,85,95].forEach(v=>{
+    html += `<line x1="${pad.l}" y1="${yFor(v)}" x2="${W-pad.r}" y2="${yFor(v)}" stroke="#E5DDD4" stroke-dasharray="3,3" stroke-width="0.8"/>`;
+    html += `<text x="${pad.l-8}" y="${yFor(v)+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${v}°</text>`;
+  });
+  html += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  // raw line
+  const rawPts = tempStream.map((v,i)=>`${xFor(i)},${yFor(v)}`).join(' ');
+  html += `<polyline points="${rawPts}" stroke="#9597A6" stroke-width="0.8" fill="none" opacity="0.6"/>`;
+  // smoothed (if w>1)
+  if(w>1){
+    const smPts = [];
+    sm.forEach((v,i)=>{ if(v!==null) smPts.push(`${xFor(i)},${yFor(v)}`); });
+    html += `<polyline points="${smPts.join(' ')}" stroke="#E87A2E" stroke-width="2.5" fill="none"/>`;
+  }
+  // x ticks (every 60 min)
+  [0,60,120,180,240].forEach(i=>{
+    if(i<=239){
+      html += `<text x="${xFor(i)}" y="${H-pad.b+15}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${i}m</text>`;
+    }
+  });
+  // legend
+  html += `<g><line x1="${W-pad.r-130}" y1="${pad.t+8}" x2="${W-pad.r-110}" y2="${pad.t+8}" stroke="#9597A6" stroke-width="0.8"/><text x="${W-pad.r-105}" y="${pad.t+12}" font-family="Plus Jakarta Sans" font-size="10" fill="#6B6D7B">raw</text>`;
+  if(w>1){
+    html += `<line x1="${W-pad.r-65}" y1="${pad.t+8}" x2="${W-pad.r-45}" y2="${pad.t+8}" stroke="#E87A2E" stroke-width="2.5"/><text x="${W-pad.r-40}" y="${pad.t+12}" font-family="Plus Jakarta Sans" font-size="10" fill="#6B6D7B">smoothed</text>`;
+  }
+  html += `</g>`;
+  svg.innerHTML = html;
+}
+renderRoll();
+
+/* ========== LESSON 2 — PERCENTILES ========== */
+// Latency: heavily right-skewed. Most under 300ms, a chunky tail to 2000ms.
+const latency = (function(){
+  const r = mulberry32(23);
+  const out = [];
+  for(let i=0;i<5000;i++){
+    const p = r();
+    let v;
+    if(p<0.65) v = 60 + r()*180;        // body: 60-240 ms
+    else if(p<0.90) v = 200 + r()*400;  // middle: 200-600
+    else if(p<0.985) v = 600 + r()*900; // slow tail: 600-1500
+    else v = 1400 + r()*800;            // very slow tail
+    out.push(Math.round(v));
+  }
+  return out;
+})();
+function percentile(arr, p){
+  const sorted = [...arr].sort((a,b)=>a-b);
+  const idx = Math.min(sorted.length-1, Math.floor(sorted.length*p));
+  return sorted[idx];
+}
+const pcts = {
+  p25: percentile(latency, 0.25),
+  p50: percentile(latency, 0.50),
+  p75: percentile(latency, 0.75),
+  p99: percentile(latency, 0.99)
+};
+document.getElementById('p25').textContent = pcts.p25 + ' ms';
+document.getElementById('p50').textContent = pcts.p50 + ' ms';
+document.getElementById('p75').textContent = pcts.p75 + ' ms';
+document.getElementById('p99').textContent = pcts.p99 + ' ms';
+
+function renderPct(){
+  const cutoff = +document.getElementById('pctSlide').value;
+  document.getElementById('pctVal').textContent = cutoff;
+  const below = latency.filter(v=>v<=cutoff).length;
+  const pctRank = (below/latency.length*100);
+
+  const svg = document.getElementById('pctSvg');
+  const W=700, H=280, pad={l:55,r:30,t:25,b:50};
+  const iw = W-pad.l-pad.r, ih = H-pad.t-pad.b;
+  const maxL = 2200;
+  const bins = 50;
+  const binW = maxL/bins;
+  const counts = new Array(bins).fill(0);
+  latency.forEach(v=>{
+    const idx = Math.min(bins-1, Math.floor(v/binW));
+    counts[idx]++;
+  });
+  const maxC = Math.max(...counts);
+  const xFor = v => pad.l + (v/maxL)*iw;
+  let html = '';
+  // gridlines & axes
+  html += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  [0,500,1000,1500,2000].forEach(v=>{
+    html += `<text x="${xFor(v)}" y="${H-pad.b+15}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${v}ms</text>`;
+  });
+  html += `<text x="${pad.l+iw/2}" y="${H-12}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9597A6">response time (ms)</text>`;
+  // bars
+  const cellW = iw/bins;
+  counts.forEach((c,i)=>{
+    const x = pad.l + i*cellW;
+    const h = (c/maxC)*ih;
+    const xMid = i*binW + binW/2;
+    const isBelow = xMid <= cutoff;
+    html += `<rect x="${x+0.5}" y="${H-pad.b-h}" width="${cellW-1}" height="${h}" fill="${isBelow?'#E87A2E':'#D6C9B9'}" opacity="${isBelow?0.9:0.7}"/>`;
+  });
+  // percentile lines
+  [['p25',pcts.p25,'#3B7DD8'],['p50',pcts.p50,'#7C5CD7'],['p75',pcts.p75,'#E87A2E'],['p99',pcts.p99,'#E5484D']].forEach(([lab,val,col])=>{
+    const x = xFor(val);
+    html += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H-pad.b}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+    html += `<rect x="${x-12}" y="${pad.t-4}" width="24" height="14" rx="2" fill="${col}"/>`;
+    html += `<text x="${x}" y="${pad.t+6}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff" font-weight="700">${lab}</text>`;
+  });
+  // cutoff line
+  const xC = xFor(cutoff);
+  html += `<line x1="${xC}" y1="${pad.t}" x2="${xC}" y2="${H-pad.b}" stroke="#2B2D42" stroke-width="2"/>`;
+  html += `<polygon points="${xC-6},${H-pad.b+2} ${xC+6},${H-pad.b+2} ${xC},${H-pad.b+10}" fill="#2B2D42"/>`;
+
+  svg.innerHTML = html;
+
+  // dynamic note
+  const note = document.getElementById('pctNote');
+  let msg;
+  if(cutoff <= pcts.p50){
+    msg = `<strong>${cutoff} ms is the p${pctRank.toFixed(1)}:</strong> only ${pctRank.toFixed(1)}% of requests finish this fast or faster. Most users wait longer.`;
+  } else if(cutoff <= pcts.p95) {
+    msg = `<strong>${cutoff} ms is the p${pctRank.toFixed(1)}:</strong> ${pctRank.toFixed(1)}% of requests finish within this. A reasonable SLO candidate for most users.`;
+  } else {
+    msg = `<strong>${cutoff} ms is the p${pctRank.toFixed(1)}:</strong> ${(100-pctRank).toFixed(1)}% of users still exceed this. This is what your slowest customers feel.`;
+  }
+  note.innerHTML = msg;
+}
+renderPct();
+
+/* ========== LESSON 3 — Z-SCORES ========== */
+const zReadings = (function(){
+  const r = mulberry32(37);
+  const out = [];
+  const mu = 72, sigma = 4.5;
+  for(let i=0;i<400;i++){
+    // box-muller-ish via sum of uniforms
+    let g = (r()+r()+r()+r()+r()+r()-3) * 1.6;
+    out.push(mu + g*sigma);
+  }
+  // inject a few real anomalies
+  out[88] = 92; out[247] = 88; out[316] = 55; out[55] = 90; out[182] = 58;
+  return out;
+})();
+const zMu = zReadings.reduce((a,b)=>a+b,0)/zReadings.length;
+const zSig = Math.sqrt(zReadings.reduce((a,b)=>a+(b-zMu)**2,0)/zReadings.length);
+document.getElementById('zMean').textContent = zMu.toFixed(2)+'°C';
+document.getElementById('zStd').textContent = zSig.toFixed(2)+'°C';
+
+function renderZ(){
+  const th = +document.getElementById('zSlide').value/10;
+  document.getElementById('zVal').textContent = th.toFixed(1);
+  let nOut = 0;
+  zReadings.forEach(v=>{
+    if(Math.abs((v-zMu)/zSig) > th) nOut++;
+  });
+  document.getElementById('zOut').textContent = nOut;
+  document.getElementById('zPct').textContent = (nOut/zReadings.length*100).toFixed(1)+'%';
+  document.getElementById('zSub').textContent = `Each dot = one reading · red = beyond ±${th.toFixed(1)}σ from the mean`;
+
+  const note = document.getElementById('zNote');
+  if(th < 1.5){
+    note.innerHTML = `<strong>At |z| &gt; ${th.toFixed(1)}:</strong> very sensitive — about ${(nOut/zReadings.length*100).toFixed(0)}% of points flagged. Useful for "everything worth a glance", but you'll get false positives.`;
+  } else if(th < 2.5){
+    note.innerHTML = `<strong>At |z| &gt; ${th.toFixed(1)}:</strong> ${nOut} readings flagged (${(nOut/zReadings.length*100).toFixed(1)}%). Most are real outliers worth investigating. A common starting threshold for analytics.`;
+  } else if(th < 3.2){
+    note.innerHTML = `<strong>At |z| &gt; ${th.toFixed(1)}:</strong> ${nOut} flagged. Only true anomalies survive — this threshold is suitable for triggering alerts.`;
+  } else {
+    note.innerHTML = `<strong>At |z| &gt; ${th.toFixed(1)}:</strong> only ${nOut} flagged. Catches catastrophic outliers only — you may miss real but milder problems.`;
+  }
+
+  const svg = document.getElementById('zSvg');
+  const W=700, H=300, pad={l:55,r:30,t:30,b:45};
+  const iw = W-pad.l-pad.r, ih = H-pad.t-pad.b;
+  const minV = 50, maxV = 95;
+  const xFor = i => pad.l + (i/(zReadings.length-1))*iw;
+  const yFor = v => pad.t + (1-(v-minV)/(maxV-minV))*ih;
+
+  let html = '';
+  // bands
+  const yMean = yFor(zMu);
+  const yHi = yFor(zMu + th*zSig);
+  const yLo = yFor(zMu - th*zSig);
+  html += `<rect x="${pad.l}" y="${yHi}" width="${iw}" height="${yLo-yHi}" fill="#E87A2E" opacity="0.06"/>`;
+  // ±th lines
+  html += `<line x1="${pad.l}" y1="${yHi}" x2="${W-pad.r}" y2="${yHi}" stroke="#E87A2E" stroke-width="1" stroke-dasharray="4,3"/>`;
+  html += `<line x1="${pad.l}" y1="${yLo}" x2="${W-pad.r}" y2="${yLo}" stroke="#E87A2E" stroke-width="1" stroke-dasharray="4,3"/>`;
+  // mean line
+  html += `<line x1="${pad.l}" y1="${yMean}" x2="${W-pad.r}" y2="${yMean}" stroke="#2B2D42" stroke-width="1.2"/>`;
+  // axes
+  html += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  [55,65,75,85,95].forEach(v=>{
+    html += `<text x="${pad.l-8}" y="${yFor(v)+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${v}°</text>`;
+  });
+  // labels
+  html += `<rect x="${W-pad.r-90}" y="${yHi-9}" width="86" height="14" fill="#fff" stroke="#E87A2E" stroke-width="0.6" rx="2"/>`;
+  html += `<text x="${W-pad.r-47}" y="${yHi+1}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#E87A2E" font-weight="700">μ + ${th.toFixed(1)}σ</text>`;
+  html += `<rect x="${W-pad.r-90}" y="${yLo-7}" width="86" height="14" fill="#fff" stroke="#E87A2E" stroke-width="0.6" rx="2"/>`;
+  html += `<text x="${W-pad.r-47}" y="${yLo+3}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#E87A2E" font-weight="700">μ − ${th.toFixed(1)}σ</text>`;
+  html += `<rect x="${pad.l+5}" y="${yMean-7}" width="44" height="14" fill="#2B2D42" rx="2"/>`;
+  html += `<text x="${pad.l+27}" y="${yMean+3}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#fff" font-weight="700">μ</text>`;
+  // points
+  zReadings.forEach((v,i)=>{
+    const z = (v-zMu)/zSig;
+    const isOut = Math.abs(z) > th;
+    html += `<circle cx="${xFor(i)}" cy="${yFor(v)}" r="${isOut?3.2:1.6}" fill="${isOut?'#E5484D':'#3B7DD8'}" opacity="${isOut?0.95:0.45}"/>`;
+  });
+  // x-label
+  html += `<text x="${pad.l+iw/2}" y="${H-10}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9597A6">minute index</text>`;
+  svg.innerHTML = html;
+}
+renderZ();
+
+/* ========== LESSON 4 — STOCK CORRELATION ========== */
+const tickers = ['RELIANCE','INFY','TCS','HDFC','ICICI','BAJFIN'];
+// hand-tuned realistic correlation: tech-tech high, bank-bank high, cross moderate
+const corrMat = [
+  [1.00, 0.31, 0.34, 0.52, 0.48, 0.58],   // RELIANCE
+  [0.31, 1.00, 0.81, 0.39, 0.37, 0.46],   // INFY
+  [0.34, 0.81, 1.00, 0.42, 0.40, 0.48],   // TCS
+  [0.52, 0.39, 0.42, 1.00, 0.79, 0.71],   // HDFC
+  [0.48, 0.37, 0.40, 0.79, 1.00, 0.74],   // ICICI
+  [0.58, 0.46, 0.48, 0.71, 0.74, 1.00]    // BAJFIN
+];
+const corrNotes = {
+  'INFY|TCS':       'Strong positive: both IT-services giants. Macro factors (USD/INR, IT spend cycles) move them together — minimal diversification holding both.',
+  'HDFC|ICICI':     'Strong positive: two top private banks. RBI policy and credit-cycle exposure dominates both. Owning both ≈ one bigger bank bet.',
+  'HDFC|BAJFIN':    'Strong positive: financials cluster. NBFC and bank balance sheets respond to the same rate environment.',
+  'ICICI|BAJFIN':   'Strong positive: same NBFC/banking cluster. If banks fall, both fall together.',
+  'RELIANCE|BAJFIN':'Moderate: index-heavyweight overlap. Not a pure diversifier but not redundant either.',
+  'RELIANCE|HDFC':  'Moderate: both large Nifty constituents. They\'ll move with the index but each has idiosyncratic drivers.',
+  'RELIANCE|ICICI': 'Moderate: index correlation. Mixing them spreads sector risk a little.',
+  'RELIANCE|INFY':  'Lower: energy/conglomerate vs IT-services. Different drivers — adding INFY to a RELIANCE position adds real diversification.',
+  'RELIANCE|TCS':   'Lower: same reasoning — RELIANCE\'s drivers differ from IT exporters.',
+  'INFY|HDFC':      'Moderate: weak link between IT services and banking. Not redundant.',
+  'INFY|ICICI':     'Moderate-low: different sector drivers. Healthy diversification pair.',
+  'INFY|BAJFIN':    'Moderate: IT and NBFC respond differently to the cycle.',
+  'TCS|HDFC':       'Moderate: different sectors, indirect macro link.',
+  'TCS|ICICI':      'Moderate: different drivers — useful pairing.',
+  'TCS|BAJFIN':     'Moderate: IT-services and NBFC have low overlap in fundamentals.'
+};
+function corrColor(v){
+  if(v>=0){
+    const t=v; return `rgb(${Math.round(255-(255-229)*t)},${Math.round(255-(255-72)*t)},${Math.round(255-(255-77)*t)})`;
+  } else {
+    const t=-v; return `rgb(${Math.round(255-(255-59)*t)},${Math.round(255-(255-125)*t)},${Math.round(255-(255-216)*t)})`;
+  }
+}
+let cSel = null;
+function renderCorrMat(){
+  const g = document.getElementById('corrGrid');
+  const n = tickers.length;
+  g.style.gridTemplateColumns = `60px repeat(${n}, 1fr)`;
+  let html = `<div class="heat-cell label"></div>`;
+  tickers.forEach(c=> html += `<div class="heat-cell label">${c.slice(0,7)}</div>`);
+  tickers.forEach((row,i)=>{
+    html += `<div class="heat-cell label">${row.slice(0,7)}</div>`;
+    tickers.forEach((col,j)=>{
+      const v = corrMat[i][j];
+      if(i===j){
+        html += `<div class="heat-cell diag">1.00</div>`;
+      } else {
+        const bg = corrColor(v);
+        const txt = Math.abs(v)>0.6 ? '#fff' : '#2B2D42';
+        const sel = cSel && cSel[0]===i && cSel[1]===j ? ' selected' : '';
+        html += `<div class="heat-cell${sel}" style="background:${bg};color:${txt}" onclick="selCorr(${i},${j})">${v.toFixed(2)}</div>`;
+      }
+    });
+  });
+  g.innerHTML = html;
+}
+function pairKey(a,b){ const [x,y]=[a,b].sort(); return `${x}|${y}`; }
+function selCorr(i,j){
+  cSel = [i,j];
+  renderCorrMat();
+  const a=tickers[i], b=tickers[j], v=corrMat[i][j];
+  document.getElementById('corrPair').textContent = `${a}  vs  ${b}`;
+  const cv = document.getElementById('corrVal');
+  cv.textContent = v.toFixed(2);
+  cv.className = 'heat-corr ' + (v>0.6?'pos':v<-0.3?'neg':'');
+
+  const r = mulberry32((i+1)*101 + (j+1)*23);
+  const sv = document.getElementById('corrScatter');
+  const W=200, H=140, pad=14;
+  let html = `<line x1="${W/2}" y1="${pad}" x2="${W/2}" y2="${H-pad}" stroke="#E5DDD4" stroke-width="0.8"/>`;
+  html += `<line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="#E5DDD4" stroke-width="0.8"/>`;
+  html += `<text x="${W/2}" y="${H-3}" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#9597A6">${a} daily return →</text>`;
+  html += `<text x="6" y="${H/2}" text-anchor="middle" font-family="JetBrains Mono" font-size="7" fill="#9597A6" transform="rotate(-90 6 ${H/2})">${b} return →</text>`;
+  // scatter
+  for(let k=0;k<80;k++){
+    // gaussian-ish
+    let x = (r()+r()+r()+r()-2)/2;
+    let n2 = (r()+r()+r()+r()-2)/2;
+    let y = v*x + Math.sqrt(Math.max(0,1-v*v))*n2;
+    const px = W/2 + x*(W/2-pad);
+    const py = H/2 - y*(H/2-pad);
+    html += `<circle cx="${px}" cy="${py}" r="2" fill="#E87A2E" opacity="0.55"/>`;
+  }
+  sv.innerHTML = html;
+
+  document.getElementById('corrNote').innerHTML = corrNotes[pairKey(a,b)] || 'Look at the scatter shape — narrow diagonal = high correlation; cloud = uncorrelated.';
+}
+renderCorrMat();
+selCorr(1,2);  // INFY vs TCS — headline example
+</script>
+</body>
+</html>

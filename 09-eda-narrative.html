@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDA Narrative · Telling a Data Story — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --yellow:#E0A800;--yellow-light:#FFF8E1;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content h2 em{font-style:normal;color:var(--orange-light)}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* ===== SCQA story builder ===== */
+.scqa-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem;align-items:center}
+.btn{padding:.55rem 1rem;border:1.5px solid var(--border);background:var(--bg-card);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.btn:hover{border-color:var(--orange);color:var(--orange)}
+.btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark);border-color:var(--orange-dark);color:#fff}
+.btn-reset{background:transparent;border-color:var(--border);color:var(--text-muted);font-size:.7rem;padding:.4rem .8rem}
+.scqa-counter{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);margin-left:auto}
+
+.scqa-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem}
+@media(max-width:680px){.scqa-grid{grid-template-columns:1fr}}
+.scqa-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;min-height:170px;display:flex;flex-direction:column;position:relative;opacity:.18;transform:translateY(8px);transition:all .5s cubic-bezier(0.16,1,0.3,1)}
+.scqa-card.revealed{opacity:1;transform:translateY(0)}
+.scqa-card-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.5rem}
+.scqa-card-label-letter{width:24px;height:24px;border-radius:6px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:.95rem;flex-shrink:0}
+.scqa-card-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.5rem}
+.scqa-card-body{font-size:.84rem;color:var(--text-secondary);line-height:1.55;flex:1}
+.scqa-card-body strong{color:var(--navy);font-weight:600}
+.scqa-card.cust-s{border-left:3px solid var(--blue)}
+.scqa-card.cust-s .scqa-card-label-letter{background:var(--blue)}.scqa-card.cust-s .scqa-card-label{color:var(--blue)}
+.scqa-card.cust-c{border-left:3px solid var(--red)}
+.scqa-card.cust-c .scqa-card-label-letter{background:var(--red)}.scqa-card.cust-c .scqa-card-label{color:var(--red)}
+.scqa-card.cust-q{border-left:3px solid var(--purple)}
+.scqa-card.cust-q .scqa-card-label-letter{background:var(--purple)}.scqa-card.cust-q .scqa-card-label{color:var(--purple)}
+.scqa-card.cust-a{border-left:3px solid var(--green)}
+.scqa-card.cust-a .scqa-card-label-letter{background:var(--green)}.scqa-card.cust-a .scqa-card-label{color:var(--green)}
+
+.scqa-final{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1.5px solid #F0DBC8;border-radius:10px;padding:1.1rem 1.3rem;margin-top:1.2rem;display:none}
+.scqa-final.show{display:block;animation:slideDown .4s ease}
+.scqa-final-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem}
+.scqa-final h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.5rem}
+.scqa-final p{font-size:.88rem;color:var(--text-secondary);line-height:1.65}
+.scqa-final p strong{color:var(--navy)}
+
+/* ===== Chart annotation layers ===== */
+.layer-controls{display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:1.2rem;align-items:center}
+.layer-btn{padding:.55rem .95rem;border:1.5px solid var(--border);background:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.layer-btn:hover{border-color:var(--orange);color:var(--orange)}
+.layer-btn.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.layer-btn .lnum{width:18px;height:18px;border-radius:4px;background:rgba(0,0,0,0.08);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;font-size:.7rem}
+.layer-btn.active .lnum{background:var(--orange);color:#fff}
+
+.chart-frame{background:#fff;border:1px solid var(--border);border-radius:8px;padding:1.2rem 1.4rem 1rem;margin-bottom:1rem}
+.chart-frame .ch-title{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--navy);margin-bottom:.1rem;transition:opacity .3s}
+.chart-frame .ch-sub{font-size:.72rem;color:var(--text-muted);margin-bottom:.5rem}
+.chart-svg{width:100%;height:auto;display:block}
+
+.layer-readout{background:var(--bg-light);padding:.8rem 1.1rem;border-radius:6px;border-left:2px solid var(--orange);font-size:.85rem;color:var(--text-secondary);line-height:1.6;margin-bottom:1rem}
+.layer-readout strong{color:var(--navy);font-weight:600}
+.layer-progress{display:flex;gap:.3rem;margin-top:.5rem}
+.layer-progress .ldot{flex:1;height:4px;background:var(--border);border-radius:2px;transition:background .3s}
+.layer-progress .ldot.on{background:var(--orange)}
+
+/* ===== Audience presentation ===== */
+.aud-tabs{display:flex;gap:.4rem;margin-bottom:1.1rem;border-bottom:1px solid var(--border);overflow-x:auto;padding-bottom:0}
+.aud-tab{padding:.6rem 1.05rem;background:transparent;border:none;border-bottom:3px solid transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:600;color:var(--text-secondary);cursor:pointer;white-space:nowrap;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;margin-bottom:-1px}
+.aud-tab:hover{color:var(--orange)}
+.aud-tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+.aud-avatar{width:28px;height:28px;border-radius:50%;background:var(--bg-light);display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--navy);font-weight:700;border:1.5px solid var(--border);font-family:'DM Serif Display',serif}
+.aud-tab.active .aud-avatar{background:var(--orange);color:#fff;border-color:var(--orange)}
+
+.aud-panel{display:none}
+.aud-panel.show{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.aud-meta{display:flex;flex-wrap:wrap;gap:.7rem;margin-bottom:1rem;font-size:.78rem;color:var(--text-secondary)}
+.aud-meta span{background:#fff;padding:.4rem .8rem;border-radius:20px;border:1px solid var(--border);display:inline-flex;align-items:center;gap:.4rem}
+.aud-meta span strong{color:var(--navy);font-weight:600}
+
+.aud-script{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.2rem 1.4rem;margin-bottom:1rem}
+.aud-script-bit{margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px dashed var(--border)}
+.aud-script-bit:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.aud-script-label{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.4rem}
+.aud-script-line{font-size:.95rem;color:var(--navy);line-height:1.65;font-family:'DM Serif Display',serif;font-style:italic}
+.aud-script-line .hl{font-style:normal;font-family:'Plus Jakarta Sans',sans-serif;background:var(--yellow-light);padding:.05rem .35rem;border-radius:3px;font-weight:600;color:var(--navy)}
+.aud-script-line .num-hl{font-style:normal;font-family:'JetBrains Mono',monospace;background:var(--orange);color:#fff;padding:.1rem .4rem;border-radius:4px;font-weight:600;font-size:.85em}
+
+.aud-compare{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem}
+@media(max-width:680px){.aud-compare{grid-template-columns:1fr}}
+.aud-stat{background:#fff;border:1px solid var(--border);border-radius:8px;padding:.85rem;text-align:center}
+.aud-stat-label{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.aud-stat-val{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--navy);line-height:1.1}
+.aud-stat-val.em{color:var(--orange)}
+.aud-stat-sub{font-size:.7rem;color:var(--text-muted);margin-top:.2rem}
+
+.aud-note{background:var(--bg-light);border-radius:6px;padding:.7rem 1rem;border-left:2px solid var(--orange);font-size:.82rem;color:var(--text-secondary);line-height:1.55;font-style:italic}
+.aud-note strong{color:var(--navy);font-weight:600;font-style:normal}
+
+/* code, try-it, footer */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none;white-space:pre}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}.code-block .fn{color:#7FDBCA}.code-block .str{color:#F5C518}.code-block .num{color:#A5D6FF}.code-block .com{color:#7E8AA0;font-style:italic}.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+.try-it code{background:var(--bg-light);padding:.1rem .3rem;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right;opacity:.5;pointer-events:none}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}.header-logo{width:42px;height:64px}.header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}.lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}.lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>09</span></div>
+    <div class="header-title">EDA Narrative</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Module 09 · The Story</div>
+  <h1>Numbers don't speak. <em>Stories do.</em></h1>
+  <p class="hero-sub">You found something in the data. Now you have eight minutes with leadership to make them care. This module is about the bridge between a finding and a decision — structuring the story, building the chart that lands, and adapting the script to the room.</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">📡</div>
+    <div class="case-study-content">
+      <div class="case-study-label">The Case · BharatLine Telecom</div>
+      <h2>You analyzed <em>3 months of churn data</em> and found something</h2>
+      <p>BharatLine is a national telecom with 14 million subscribers. Churn has been climbing quietly. Last week you ran the EDA and found a sharp pattern — customers on the ₹299 plan are leaving at 3× the rate of every other plan, and it started right after a competitor launched. Tomorrow morning at 9 AM, the CEO, CFO, marketing head, and engineering head want to hear what you found. You have one chart and twelve minutes.</p>
+    </div>
+  </div>
+</section>
+
+<main class="lessons">
+
+  <!-- LESSON 1: SCQA -->
+  <article class="lesson">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>Structure · the SCQA framework</div>
+      <h2>Build the story spine before you build the slides</h2>
+      <p class="lesson-intro">Most data presentations fail at sentence one — they open with method ("I pulled three months of data and ran a groupby...") instead of meaning. SCQA — Situation, Complication, Question, Answer — is the four-beat structure consultants and journalists use to hook a busy audience. Build the cards in order, watch the story take shape.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The four beats</strong> work because they mirror how the listener's brain is already moving. <strong>S</strong> grounds them in the world they know. <strong>C</strong> introduces tension — something has changed. <strong>Q</strong> is the question they're now silently asking. <strong>A</strong> is your finding, delivered when they're ready to hear it. Skip a beat and the audience either tunes out (too much background) or feels jerked around (no setup).
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">The BharatLine churn story · build it card by card</div>
+
+        <div class="scqa-controls">
+          <button class="btn btn-primary" id="scqaNext">Reveal next beat →</button>
+          <button class="btn btn-reset" id="scqaReset">Reset</button>
+          <span class="scqa-counter" id="scqaCounter">0 of 4 revealed</span>
+        </div>
+
+        <div class="scqa-grid">
+          <div class="scqa-card cust-s" data-i="0">
+            <div class="scqa-card-label"><span class="scqa-card-label-letter">S</span>Situation</div>
+            <div class="scqa-card-title">The world they already know</div>
+            <div class="scqa-card-body">"BharatLine has <strong>14 million subscribers</strong> on five prepaid plans. The ₹299 unlimited plan is our most popular, with <strong>4.2 million users</strong> — about 30% of our base. Historically, monthly churn across all plans has hovered around <strong>2%</strong>."</div>
+          </div>
+          <div class="scqa-card cust-c" data-i="1">
+            <div class="scqa-card-label"><span class="scqa-card-label-letter">C</span>Complication</div>
+            <div class="scqa-card-title">Something has changed</div>
+            <div class="scqa-card-body">"Over the last 90 days, overall churn has crept up to <strong>2.7%</strong>. That doesn't sound dramatic — but if we hold this rate, we lose <strong>4.5 lakh subscribers a year</strong> we used to keep, which is roughly <strong>₹160 crore</strong> in annual revenue."</div>
+          </div>
+          <div class="scqa-card cust-q" data-i="2">
+            <div class="scqa-card-label"><span class="scqa-card-label-letter">Q</span>Question</div>
+            <div class="scqa-card-title">What the room is now asking</div>
+            <div class="scqa-card-body">"So the question is: is this a <strong>broad market shift</strong> we have to accept, or is the bleeding concentrated somewhere we can stop it? Because the answer changes what we do — defensive pricing across the board, or a surgical fix."</div>
+          </div>
+          <div class="scqa-card cust-a" data-i="3">
+            <div class="scqa-card-label"><span class="scqa-card-label-letter">A</span>Answer</div>
+            <div class="scqa-card-title">Your finding · what to do</div>
+            <div class="scqa-card-body">"It's surgical. <strong>96% of the extra churn is on one plan</strong> — the ₹299 — and it started the week JetMobile launched their ₹249 plan. Fix this one plan, and we pull churn back to baseline. The recommendation is a targeted retention offer for ₹299 users, not a fleet-wide price drop."</div>
+          </div>
+        </div>
+
+        <div class="scqa-final" id="scqaFinal">
+          <div class="scqa-final-label">✦ The full story, in 35 seconds</div>
+          <h4>This is what you'd actually say out loud</h4>
+          <p><em>"Of our 14 million subscribers, 4.2 million are on the ₹299 plan. In the last 90 days our churn has climbed from 2% to 2.7% — a ₹160 crore problem if we let it ride. The question is whether this is the whole market shifting, or one wound bleeding. <strong>It's one wound.</strong> 96% of the new churn is on the ₹299 plan, starting the week JetMobile launched theirs. So my recommendation is a targeted retention offer for those 4.2 million users, not a price cut across the board."</em></p>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4"/></svg>
+            Show the analyst's prep checklist
+          </button>
+<pre class="code-block"><span class="com"># The SCQA checklist — fill this out BEFORE you open PowerPoint</span>
+<span class="com"># If you can't answer in one sentence, you don't have the story yet.</span>
+
+story = {
+    <span class="str">"S — Situation"</span>:  <span class="str">"What's the baseline the audience already accepts?"</span>,
+    <span class="str">"C — Complication"</span>:<span class="str">"What changed? Why does it matter in money or risk?"</span>,
+    <span class="str">"Q — Question"</span>:   <span class="str">"What is the audience now silently asking?"</span>,
+    <span class="str">"A — Answer"</span>:     <span class="str">"What's your finding + recommendation?"</span>,
+}
+
+<span class="kw">for</span> beat, prompt <span class="kw">in</span> story.items():
+    answer = <span class="fn">input</span>(<span class="str">f"{beat}: {prompt}\n> "</span>)
+    <span class="kw">assert</span> <span class="fn">len</span>(answer.split()) &lt;= <span class="num">35</span>, <span class="str">f"{beat} too long — tighten it"</span>
+
+<span class="com"># Rule of thumb: each beat = one sentence, max 35 words.</span>
+<span class="com"># If your "Answer" needs a paragraph, your finding isn't sharp yet.</span></pre>
+        </div>
+
+        <div class="try-it">
+          <div class="try-it-label">→ Try this</div>
+          <h4>Rewrite a finding from your own work in SCQA</h4>
+          <p>Take any insight you've recently shared — a Slack message, an email, a slide — and rewrite it in the four beats. Most people discover their original version started at <strong>C</strong> or even <strong>A</strong>, skipping the setup. The audience felt lost not because you were unclear, but because you started in the middle of your own head.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- LESSON 2: Annotation layers -->
+  <article class="lesson">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>Annotation · turning a chart into an argument</div>
+      <h2>From raw chart to board-ready in four layers</h2>
+      <p class="lesson-intro">A naked line chart is data; a chart with the right four annotations is a recommendation. Watch the same churn chart transform layer by layer — each addition removes ambiguity and points the eye to the action. The chart on slide 7 of your deck should look like the final layer, not the first.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        Annotation isn't decoration. Each layer answers a question the audience would otherwise ask out loud: <strong>"Compared to what?"</strong> (baseline), <strong>"When did this start?"</strong> (event marker), <strong>"So what?"</strong> (insight callout), <strong>"What do you want me to do?"</strong> (recommendation). Leave any one off and somebody asks it — and you've lost the floor.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click to add each layer · same chart, four states</div>
+
+        <div class="layer-controls">
+          <button class="layer-btn active" data-layer="0"><span class="lnum">0</span>Raw chart</button>
+          <button class="layer-btn" data-layer="1"><span class="lnum">1</span>+ Baseline</button>
+          <button class="layer-btn" data-layer="2"><span class="lnum">2</span>+ Event marker</button>
+          <button class="layer-btn" data-layer="3"><span class="lnum">3</span>+ Insight callout</button>
+          <button class="layer-btn" data-layer="4"><span class="lnum">4</span>+ Recommendation</button>
+        </div>
+
+        <div class="chart-frame">
+          <div class="ch-title" id="chTitle">Monthly churn rate · last 12 months</div>
+          <div class="ch-sub" id="chSub">BharatLine Telecom · all plans combined</div>
+          <svg class="chart-svg" id="churnChart" viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg">
+            <!-- chart group rendered by JS -->
+          </svg>
+        </div>
+
+        <div class="layer-readout" id="layerReadout">
+          <strong>Layer 0 · Raw chart.</strong> The line goes up. Without context, the audience doesn't know if that's normal, when it changed, what it means, or what to do. Every chart you show without annotation forces the audience to do this work themselves — and many will just stop following.
+        </div>
+        <div class="layer-progress">
+          <div class="ldot on"></div><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div><div class="ldot"></div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4"/></svg>
+            Show the matplotlib annotation code
+          </button>
+<pre class="code-block"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="num">10</span>, <span class="num">5</span>))
+ax.<span class="fn">plot</span>(months, churn, color=<span class="str">"#E87A2E"</span>, linewidth=<span class="num">2.4</span>)
+
+<span class="com"># Layer 1 — baseline reference line</span>
+ax.<span class="fn">axhline</span>(<span class="num">2.0</span>, color=<span class="str">"#9597A6"</span>, linestyle=<span class="str">"--"</span>, linewidth=<span class="num">1</span>)
+ax.<span class="fn">text</span>(<span class="num">0.2</span>, <span class="num">2.05</span>, <span class="str">"Historical baseline (2.0%)"</span>, color=<span class="str">"#6B6D7B"</span>, fontsize=<span class="num">9</span>)
+
+<span class="com"># Layer 2 — event marker (competitor launch)</span>
+ax.<span class="fn">axvline</span>(<span class="num">8</span>, color=<span class="str">"#3B7DD8"</span>, linestyle=<span class="str">":"</span>, linewidth=<span class="num">1.4</span>)
+ax.<span class="fn">text</span>(<span class="num">8.1</span>, <span class="num">3.2</span>, <span class="str">"JetMobile ₹249 launches"</span>, color=<span class="str">"#3B7DD8"</span>, fontsize=<span class="num">9</span>)
+
+<span class="com"># Layer 3 — insight callout pointing to the breakout</span>
+ax.<span class="fn">annotate</span>(
+    <span class="str">"+35% vs baseline\n(96% from ₹299 plan)"</span>,
+    xy=(<span class="num">11</span>, <span class="num">2.7</span>), xytext=(<span class="num">7</span>, <span class="num">3.5</span>),
+    arrowprops={<span class="str">"arrowstyle"</span>: <span class="str">"-|&gt;"</span>, <span class="str">"color"</span>: <span class="str">"#E5484D"</span>},
+    fontsize=<span class="num">10</span>, color=<span class="str">"#E5484D"</span>, fontweight=<span class="str">"bold"</span>,
+)
+
+<span class="com"># Layer 4 — recommendation box (the action you want)</span>
+ax.<span class="fn">text</span>(<span class="num">0.5</span>, <span class="num">3.6</span>,
+    <span class="str">"Recommend: targeted retention offer to ₹299 base\n"</span>
+    <span class="str">"Est. recovery: ₹130 cr / yr"</span>,
+    bbox=<span class="fn">dict</span>(facecolor=<span class="str">"#FFF8F0"</span>, edgecolor=<span class="str">"#E87A2E"</span>),
+    fontsize=<span class="num">9.5</span>, color=<span class="str">"#2B2D42"</span>)</pre>
+        </div>
+
+        <div class="try-it">
+          <div class="try-it-label">→ Try this</div>
+          <h4>The "compared to what" test</h4>
+          <p>Take any chart in a recent deck of yours. Cover everything except the chart and ask a friend: <em>"Is this number good or bad? Compared to what?"</em> If they can't answer in three seconds, you're missing layer 1. Almost every "executive dashboard" you'll ever see fails this test.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- LESSON 3: Audience -->
+  <article class="lesson">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Audience · same finding, four different rooms</div>
+      <h2>Don't change the truth — change the way in</h2>
+      <p class="lesson-intro">The finding is the same: ₹299 plan churn is up because of JetMobile. But what you lead with, which number you emphasize, and what you ask for changes completely depending on whose office you're in. Click each tab to hear the opening 30 seconds tuned for that audience.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        Tailoring isn't lying. The underlying analysis is identical for every audience. What changes is the <strong>frame</strong> — which metric leads, what the comparison is, what the ask is. CEOs hear strategy; CFOs hear money; marketing hears segment behavior; engineering hears system signal. Pick the wrong frame and a brilliant analysis lands flat.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click an audience · see how the same finding gets reframed</div>
+
+        <div class="aud-tabs">
+          <button class="aud-tab active" data-aud="ceo"><span class="aud-avatar">C</span>CEO</button>
+          <button class="aud-tab" data-aud="cfo"><span class="aud-avatar">F</span>CFO</button>
+          <button class="aud-tab" data-aud="cmo"><span class="aud-avatar">M</span>Marketing Head</button>
+          <button class="aud-tab" data-aud="eng"><span class="aud-avatar">E</span>Engineering Head</button>
+        </div>
+
+        <!-- CEO -->
+        <div class="aud-panel show" data-aud="ceo">
+          <div class="aud-meta">
+            <span>Frame: <strong>strategic threat</strong></span>
+            <span>Lead with: <strong>revenue at risk</strong></span>
+            <span>Ask: <strong>greenlight a retention play</strong></span>
+            <span>Time budget: <strong>3 min</strong></span>
+          </div>
+          <div class="aud-compare">
+            <div class="aud-stat"><div class="aud-stat-label">Revenue at risk</div><div class="aud-stat-val em">₹160 cr</div><div class="aud-stat-sub">annualized</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">% of base affected</div><div class="aud-stat-val">30%</div><div class="aud-stat-sub">4.2M subscribers</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">Competitor move</div><div class="aud-stat-val">₹249</div><div class="aud-stat-sub">JetMobile, 9 wks ago</div></div>
+          </div>
+          <div class="aud-script">
+            <div class="aud-script-bit">
+              <div class="aud-script-label">Opening hook · 12 seconds</div>
+              <div class="aud-script-line">"We have <span class="num-hl">₹160 crore</span> of annual revenue walking out the door — and it's all on <span class="hl">one plan</span>, against <span class="hl">one competitor</span>. Here's what happened and what I'd do about it."</div>
+            </div>
+            <div class="aud-script-bit">
+              <div class="aud-script-label">The ask</div>
+              <div class="aud-script-line">"I need a green light to launch a <span class="hl">targeted retention offer</span> for ₹299 customers in the next 30 days. Defending this single plan is faster and cheaper than a price war."</div>
+            </div>
+          </div>
+          <div class="aud-note"><strong>Why this works for the CEO:</strong> The opener is a money number paired with a strategic shape ("one plan, one competitor"). No method, no caveats, no "I ran an analysis." The CEO assumes you ran the analysis — they want to know the move.</div>
+        </div>
+
+        <!-- CFO -->
+        <div class="aud-panel" data-aud="cfo">
+          <div class="aud-meta">
+            <span>Frame: <strong>quantified risk</strong></span>
+            <span>Lead with: <strong>ARPU & confidence interval</strong></span>
+            <span>Ask: <strong>budget approval for offer</strong></span>
+            <span>Time budget: <strong>5 min</strong></span>
+          </div>
+          <div class="aud-compare">
+            <div class="aud-stat"><div class="aud-stat-label">Lost ARPU/month</div><div class="aud-stat-val em">₹13.4 cr</div><div class="aud-stat-sub">trailing 90d, ₹299 plan</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">Retention offer cost</div><div class="aud-stat-val">₹30 cr</div><div class="aud-stat-sub">est. one-time</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">Payback period</div><div class="aud-stat-val">2.3 mo</div><div class="aud-stat-sub">if 60% retain</div></div>
+          </div>
+          <div class="aud-script">
+            <div class="aud-script-bit">
+              <div class="aud-script-label">Opening hook · 18 seconds</div>
+              <div class="aud-script-line">"₹299-plan churn is running <span class="num-hl">3.1× baseline</span> for the last 9 weeks — that's roughly <span class="hl">₹13.4 crore of monthly ARPU</span> we're losing, with a ±₹1.8 cr confidence band. The cause is concentrated, so the fix is contained."</div>
+            </div>
+            <div class="aud-script-bit">
+              <div class="aud-script-label">The ask</div>
+              <div class="aud-script-line">"I'd like to ringfence <span class="num-hl">₹30 crore</span> for a targeted retention offer. At a 60% retention rate we break even in <span class="hl">2.3 months</span> and net positive thereafter."</div>
+            </div>
+          </div>
+          <div class="aud-note"><strong>Why this works for the CFO:</strong> Same finding, but every number has a precision tail (confidence band, retention assumption, payback). The CFO needs to feel that you'd defend the math in audit, not just claim it.</div>
+        </div>
+
+        <!-- CMO -->
+        <div class="aud-panel" data-aud="cmo">
+          <div class="aud-meta">
+            <span>Frame: <strong>segment behavior</strong></span>
+            <span>Lead with: <strong>who is leaving</strong></span>
+            <span>Ask: <strong>retention campaign brief</strong></span>
+            <span>Time budget: <strong>10 min</strong></span>
+          </div>
+          <div class="aud-compare">
+            <div class="aud-stat"><div class="aud-stat-label">At-risk cohort</div><div class="aud-stat-val em">4.2M</div><div class="aud-stat-sub">₹299 plan, urban tier-2</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">Avg tenure</div><div class="aud-stat-val">14 mo</div><div class="aud-stat-sub">leaving in months 12–18</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">Trigger</div><div class="aud-stat-val">SMS</div><div class="aud-stat-sub">port-out warning, 7d prior</div></div>
+          </div>
+          <div class="aud-script">
+            <div class="aud-script-bit">
+              <div class="aud-script-label">Opening hook · 25 seconds</div>
+              <div class="aud-script-line">"The customers we're losing aren't random — they look <span class="hl">identical</span>. They're on the ₹299 plan, urban tier-2 markets, average tenure of <span class="num-hl">14 months</span>, and 80% of them send a port-out SMS to JetMobile <span class="hl">7 days before they actually leave</span>. We have a real warning window."</div>
+            </div>
+            <div class="aud-script-bit">
+              <div class="aud-script-label">The ask</div>
+              <div class="aud-script-line">"I want your team to design a <span class="hl">trigger-based retention offer</span> — fires the moment we see that port-out SMS, lands in their app within an hour. Treat this as a single-segment campaign, not a brand-wide repricing."</div>
+            </div>
+          </div>
+          <div class="aud-note"><strong>Why this works for Marketing:</strong> The frame is segment + trigger. You're handing the CMO the persona, the timing window, and the intervention point — everything they need to write a brief tomorrow. No P&L, because that's the CFO's slide.</div>
+        </div>
+
+        <!-- Engineering -->
+        <div class="aud-panel" data-aud="eng">
+          <div class="aud-meta">
+            <span>Frame: <strong>system signal</strong></span>
+            <span>Lead with: <strong>detection lag</strong></span>
+            <span>Ask: <strong>real-time port-out alert</strong></span>
+            <span>Time budget: <strong>15 min</strong></span>
+          </div>
+          <div class="aud-compare">
+            <div class="aud-stat"><div class="aud-stat-label">Detection lag</div><div class="aud-stat-val em">31 days</div><div class="aud-stat-sub">churn lands in dashboard</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">Real signal arrives</div><div class="aud-stat-val">−7 days</div><div class="aud-stat-sub">port-out SMS event</div></div>
+            <div class="aud-stat"><div class="aud-stat-label">Volume to alert</div><div class="aud-stat-val">~6k/day</div><div class="aud-stat-sub">on the ₹299 plan</div></div>
+          </div>
+          <div class="aud-script">
+            <div class="aud-script-bit">
+              <div class="aud-script-label">Opening hook · 30 seconds</div>
+              <div class="aud-script-line">"We have a <span class="hl">detection problem</span>. Churn surfaces in the BI dashboard <span class="num-hl">31 days</span> after a customer decides to leave — but the actual leading signal, a port-out SMS to MNP code 1900, is sitting in our HLR logs <span class="hl">7 days</span> before that customer's last billing cycle. We're blind for 38 days on a signal that's already in our own pipes."</div>
+            </div>
+            <div class="aud-script-bit">
+              <div class="aud-script-label">The ask</div>
+              <div class="aud-script-line">"Can your team stand up a <span class="hl">stream consumer</span> on the HLR event topic, filter for port-out SMS on ₹299 MSISDNs, and emit to a Kafka topic the CRM can subscribe to? Volume is roughly <span class="num-hl">6k events/day</span>. I'd want it live in a sprint."</div>
+            </div>
+          </div>
+          <div class="aud-note"><strong>Why this works for Engineering:</strong> The frame is a pipeline gap, not a business problem. You name the topic, the field, the volume, the consumer. Engineering leaders trust you when you've already done the architecture sketch — they push back fast when you hand them a vague business goal.</div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode(this)">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4"/></svg>
+            Show the audience-framing template
+          </button>
+<pre class="code-block"><span class="com"># A simple template — fill this in BEFORE you present.</span>
+<span class="com"># One row per audience, same finding, different frame.</span>
+
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+audiences = pd.<span class="fn">DataFrame</span>([
+    {<span class="str">"role"</span>: <span class="str">"CEO"</span>,
+     <span class="str">"frame"</span>: <span class="str">"strategic threat"</span>,
+     <span class="str">"lead_metric"</span>: <span class="str">"revenue at risk (₹160 cr)"</span>,
+     <span class="str">"ask"</span>: <span class="str">"green light a retention play"</span>,
+     <span class="str">"avoid"</span>: <span class="str">"methodology, caveats, code"</span>},
+    {<span class="str">"role"</span>: <span class="str">"CFO"</span>,
+     <span class="str">"frame"</span>: <span class="str">"quantified risk"</span>,
+     <span class="str">"lead_metric"</span>: <span class="str">"monthly ARPU loss ± CI"</span>,
+     <span class="str">"ask"</span>: <span class="str">"ringfence ₹30 cr"</span>,
+     <span class="str">"avoid"</span>: <span class="str">"round numbers without bounds"</span>},
+    {<span class="str">"role"</span>: <span class="str">"CMO"</span>,
+     <span class="str">"frame"</span>: <span class="str">"segment behavior"</span>,
+     <span class="str">"lead_metric"</span>: <span class="str">"persona + trigger window"</span>,
+     <span class="str">"ask"</span>: <span class="str">"campaign brief on trigger"</span>,
+     <span class="str">"avoid"</span>: <span class="str">"P&amp;L, infra detail"</span>},
+    {<span class="str">"role"</span>: <span class="str">"Eng Head"</span>,
+     <span class="str">"frame"</span>: <span class="str">"system signal"</span>,
+     <span class="str">"lead_metric"</span>: <span class="str">"detection lag in days"</span>,
+     <span class="str">"ask"</span>: <span class="str">"stand up stream consumer"</span>,
+     <span class="str">"avoid"</span>: <span class="str">"vague business goals"</span>},
+])
+
+<span class="com"># Run BEFORE the meeting — for each audience, ask yourself:</span>
+<span class="com"># "If they only remember one number, which one do I want it to be?"</span>
+<span class="fn">print</span>(audiences[[<span class="str">"role"</span>, <span class="str">"lead_metric"</span>, <span class="str">"ask"</span>]])</pre>
+        </div>
+
+        <div class="try-it">
+          <div class="try-it-label">→ Try this</div>
+          <h4>The empty-chair rehearsal</h4>
+          <p>Before any high-stakes presentation, place four empty chairs in a row and label them: <strong>CEO</strong>, <strong>CFO</strong>, <strong>head of the function</strong>, <strong>skeptical engineer</strong>. Stand up and deliver your opening 30 seconds to each chair, out loud. You'll feel which version is flabby. The chairs don't argue back, but your own ear will.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Closing -->
+  <article class="lesson">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">✦</span>The thread that ties it all together</div>
+      <h2>You've come a long way</h2>
+      <p class="lesson-intro">From the first line of Python in Module 1 to telling a board the story you found — these nine modules trace the full arc of a working analyst. Code is the tool, charts are the lens, but the value lives in the moment someone with a budget says, "okay, let's do it." Everything you've learned exists to earn that moment.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        Most analysts get stuck somewhere on the chain — strong on Python but unsure how to clean messy data, strong on cleaning but afraid to visualize, strong on visualization but mute in the room. The compounding skill is the chain itself. <strong>Pull → clean → analyze → visualize → narrate.</strong> Practice every link, and the gap between "I found something" and "the company moved because of it" closes.
+      </div>
+      <div class="try-it">
+        <div class="try-it-label">→ One final exercise</div>
+        <h4>Walk a real finding from start to finish</h4>
+        <p>Pick a dataset you actually care about — your fitness app export, your bank statement CSV, your team's ticket log. Run it through every module in order: clean it (Module 3), aggregate it (Module 4), visualize it with matplotlib (Module 5) and seaborn (Module 6), surface a window or outlier with NumPy (Module 7), package it as a one-page PDF (Module 8), and finally — present it to one real human using the SCQA frame and tell them what to do about it. That round trip, done once with full commitment, is worth more than any course.</p>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<nav class="footer-nav">
+  <a class="footer-link prev" href="08-automated-reporting.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous · Module 08</div>
+      <div class="footer-link-title">Automated reporting</div>
+    </div>
+  </a>
+  <a class="footer-link next" href="#" onclick="return false">
+    <div>
+      <div class="footer-link-meta">End of module</div>
+      <div class="footer-link-title">You've reached the end</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+  </a>
+</nav>
+
+<footer class="footer-base">
+  Foundations of Data Analysis · Module 09 of 09 · <span>MokshPath</span> · Built for learners of every background
+</footer>
+
+<script>
+function toggleCode(btn){
+  const block = btn.nextElementSibling;
+  block.classList.toggle('show');
+  btn.classList.toggle('open');
+  btn.firstChild.nextSibling; // noop
+  btn.innerHTML = (block.classList.contains('show')
+    ? '<svg viewBox="0 0 16 16" fill="currentColor" style="transform:rotate(90deg)"><path d="M6 4l4 4-4 4"/></svg> Hide code'
+    : '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4"/></svg> Show code') + '';
+  // restore proper labels per button by reading sibling text if needed
+}
+// Lesson-specific code button labels reset
+document.querySelectorAll('.code-toggle-btn').forEach((btn)=>{
+  const original = btn.textContent.trim();
+  btn.dataset.label = original;
+  btn.addEventListener('click', ()=>{
+    const block = btn.nextElementSibling;
+    setTimeout(()=>{
+      btn.innerHTML = (block.classList.contains('show')
+        ? '<svg viewBox="0 0 16 16" fill="currentColor" style="transform:rotate(90deg)"><path d="M6 4l4 4-4 4"/></svg> Hide ' + btn.dataset.label.replace(/^Show\s*/,'')
+        : '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4"/></svg> ' + btn.dataset.label);
+    }, 0);
+  });
+});
+
+/* ============ Lesson 1 · SCQA reveal ============ */
+let scqaStep = 0;
+const scqaCards = document.querySelectorAll('.scqa-card');
+const scqaCounter = document.getElementById('scqaCounter');
+const scqaFinal = document.getElementById('scqaFinal');
+const scqaNext = document.getElementById('scqaNext');
+const scqaReset = document.getElementById('scqaReset');
+
+function renderScqa(){
+  scqaCards.forEach((c,i)=>c.classList.toggle('revealed', i < scqaStep));
+  scqaCounter.textContent = scqaStep + ' of 4 revealed';
+  scqaFinal.classList.toggle('show', scqaStep >= 4);
+  scqaNext.disabled = scqaStep >= 4;
+  scqaNext.textContent = scqaStep >= 4 ? '✓ Full story revealed' : (scqaStep === 0 ? 'Reveal the situation →' : 'Reveal next beat →');
+  scqaNext.style.opacity = scqaStep >= 4 ? '0.55' : '1';
+}
+scqaNext.addEventListener('click', ()=>{ if (scqaStep < 4) { scqaStep++; renderScqa(); }});
+scqaReset.addEventListener('click', ()=>{ scqaStep = 0; renderScqa(); });
+renderScqa();
+
+/* ============ Lesson 2 · annotation layers ============ */
+const churnData = [
+  {m:'Jul',v:2.05},{m:'Aug',v:1.98},{m:'Sep',v:2.02},{m:'Oct',v:2.08},
+  {m:'Nov',v:1.95},{m:'Dec',v:2.10},{m:'Jan',v:2.04},{m:'Feb',v:2.06},
+  {m:'Mar',v:2.18},{m:'Apr',v:2.45},{m:'May',v:2.62},{m:'Jun',v:2.71}
+];
+const eventIdx = 8; // March — JetMobile launch
+
+const W = 760, H = 360;
+const padL = 56, padR = 30, padT = 28, padB = 50;
+const innerW = W - padL - padR, innerH = H - padT - padB;
+const yMin = 1.6, yMax = 3.8;
+
+function xPos(i){ return padL + (i / (churnData.length - 1)) * innerW; }
+function yPos(v){ return padT + ((yMax - v) / (yMax - yMin)) * innerH; }
+
+const readouts = [
+  '<strong>Layer 0 · Raw chart.</strong> The line goes up. Without context, the audience doesn\'t know if that\'s normal, when it changed, what it means, or what to do. Every chart you show without annotation forces the audience to do this work themselves — and many will just stop following.',
+  '<strong>Layer 1 · Baseline added.</strong> Now we see the line cross above the historical 2.0% baseline. The audience can finally answer the question "compared to what?" — and the rise stops being neutral and starts being a problem. This single line transforms the chart from descriptive to evaluative.',
+  '<strong>Layer 2 · Event marker added.</strong> A vertical dashed line at the JetMobile launch reframes the chart entirely. The audience\'s eye now traces cause and effect: the rise <em>began</em> when the competitor moved. You\'ve quietly switched the question from "what\'s happening?" to "what should we do about JetMobile?"',
+  '<strong>Layer 3 · Insight callout added.</strong> The arrow and red label name the magnitude and the source — <em>+35% vs baseline, 96% of it from one plan</em>. This is the sentence the audience will quote in the next meeting. Without this label, the chart is a Rorschach test; with it, the chart has a thesis.',
+  '<strong>Layer 4 · Recommendation box added.</strong> The chart now closes the loop — it ends not with "this is bad" but with "this is what we do." The single most underused feature of any chart in a board pack is the on-chart recommendation. If somebody screenshots only this image, your ask still travels with it.'
+];
+
+const titles = [
+  ['Monthly churn rate · last 12 months', 'BharatLine Telecom · all plans combined'],
+  ['Monthly churn rate · last 12 months', 'BharatLine Telecom · all plans combined · with historical baseline'],
+  ['Monthly churn rate · last 12 months', 'BharatLine Telecom · marked against competitor launch'],
+  ['Churn is up 35% — and 96% of it is on the ₹299 plan', 'BharatLine Telecom · breakout traced to JetMobile launch'],
+  ['Churn is up 35% — fix the ₹299 plan, recover ₹130 cr', 'BharatLine Telecom · targeted action, not fleet-wide repricing']
+];
+
+function gridLine(y, label){
+  return `<line x1="${padL}" y1="${yPos(y)}" x2="${W-padR}" y2="${yPos(y)}" stroke="#EFE9E2" stroke-width="1"/>
+          <text x="${padL-10}" y="${yPos(y)+4}" font-family="JetBrains Mono, monospace" font-size="10" fill="#9597A6" text-anchor="end">${label}%</text>`;
+}
+
+function renderChurnChart(layer){
+  const svg = document.getElementById('churnChart');
+  let out = '';
+
+  // gridlines
+  [2.0, 2.5, 3.0, 3.5].forEach(y=> out += gridLine(y, y.toFixed(1)));
+
+  // x-axis labels
+  churnData.forEach((d,i)=>{
+    out += `<text x="${xPos(i)}" y="${H-padB+18}" font-family="JetBrains Mono, monospace" font-size="10" fill="#9597A6" text-anchor="middle">${d.m}</text>`;
+  });
+
+  // axes
+  out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#D5CDC3" stroke-width="1"/>`;
+  out += `<line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#D5CDC3" stroke-width="1"/>`;
+
+  // layer 1 — baseline
+  if (layer >= 1){
+    out += `<line x1="${padL}" y1="${yPos(2.0)}" x2="${W-padR}" y2="${yPos(2.0)}" stroke="#9597A6" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    out += `<text x="${padL+8}" y="${yPos(2.0)-6}" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#6B6D7B">Historical baseline · 2.0%</text>`;
+  }
+
+  // layer 2 — event marker
+  if (layer >= 2){
+    out += `<line x1="${xPos(eventIdx)}" y1="${padT}" x2="${xPos(eventIdx)}" y2="${H-padB}" stroke="#3B7DD8" stroke-width="1.4" stroke-dasharray="3 4"/>`;
+    out += `<g transform="translate(${xPos(eventIdx)+8}, ${padT+22})">
+      <rect x="-4" y="-13" width="180" height="22" rx="4" fill="#E3EEFB" stroke="#3B7DD8" stroke-width="1"/>
+      <text x="4" y="2" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#2A5FA8">▼ JetMobile ₹249 launches</text>
+    </g>`;
+  }
+
+  // line + points
+  const pathD = churnData.map((d,i)=> (i?'L':'M') + xPos(i) + ',' + yPos(d.v)).join(' ');
+  // baseline portion (first 8 months) drawn slightly muted if past layer 2
+  out += `<path d="${pathD}" fill="none" stroke="#E87A2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  // shade area under the breakout (post event) at layer 3+
+  if (layer >= 3){
+    let area = `M ${xPos(eventIdx)},${yPos(2.0)} `;
+    for (let i=eventIdx; i<churnData.length; i++) area += `L ${xPos(i)},${yPos(churnData[i].v)} `;
+    area += `L ${xPos(churnData.length-1)},${yPos(2.0)} Z`;
+    out += `<path d="${area}" fill="rgba(229,72,77,0.13)" stroke="none"/>`;
+  }
+
+  // points
+  churnData.forEach((d,i)=>{
+    const isBreakout = layer >= 3 && i >= eventIdx;
+    out += `<circle cx="${xPos(i)}" cy="${yPos(d.v)}" r="${isBreakout?5:3.5}" fill="${isBreakout?'#E5484D':'#E87A2E'}" stroke="#fff" stroke-width="1.5"/>`;
+  });
+
+  // layer 3 — insight callout
+  if (layer >= 3){
+    const ax = xPos(11), ay = yPos(2.71);
+    const cx = xPos(7), cy = yPos(3.45);
+    out += `<path d="M ${cx+95},${cy+6} Q ${ax-25},${cy+10} ${ax-8},${ay-6}" fill="none" stroke="#E5484D" stroke-width="1.6" marker-end="url(#arrow)"/>`;
+    out += `<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#E5484D"/></marker></defs>`;
+    out += `<g transform="translate(${cx-4},${cy-30})">
+      <rect x="0" y="0" width="195" height="44" rx="6" fill="#FDE8E8" stroke="#E5484D" stroke-width="1.2"/>
+      <text x="10" y="18" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#E5484D">+35% vs baseline</text>
+      <text x="10" y="34" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#9C2326">96% from the ₹299 plan</text>
+    </g>`;
+  }
+
+  // layer 4 — recommendation box
+  if (layer >= 4){
+    out += `<g transform="translate(${padL+10}, ${H-padB-100})">
+      <rect x="0" y="0" width="345" height="48" rx="6" fill="#FFF8F0" stroke="#E87A2E" stroke-width="1.4"/>
+      <text x="14" y="20" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#D06A20" letter-spacing="0.05em">→ RECOMMENDATION</text>
+      <text x="14" y="38" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#2B2D42">Targeted retention offer to ₹299 base · Est. recovery ₹130 cr / yr</text>
+    </g>`;
+  }
+
+  svg.innerHTML = out;
+}
+
+function setLayer(layer){
+  document.querySelectorAll('.layer-btn').forEach(b=> b.classList.toggle('active', +b.dataset.layer === layer));
+  document.getElementById('layerReadout').innerHTML = readouts[layer];
+  const [t, s] = titles[layer];
+  document.getElementById('chTitle').textContent = t;
+  document.getElementById('chSub').textContent = s;
+  document.querySelectorAll('.layer-progress .ldot').forEach((d,i)=> d.classList.toggle('on', i <= layer));
+  renderChurnChart(layer);
+}
+
+document.querySelectorAll('.layer-btn').forEach(b=>{
+  b.addEventListener('click', ()=> setLayer(+b.dataset.layer));
+});
+setLayer(0);
+
+/* ============ Lesson 3 · audience tabs ============ */
+document.querySelectorAll('.aud-tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    const aud = t.dataset.aud;
+    document.querySelectorAll('.aud-tab').forEach(x=> x.classList.toggle('active', x === t));
+    document.querySelectorAll('.aud-panel').forEach(p=> p.classList.toggle('show', p.dataset.aud === aud));
+  });
+});
+</script>
+</body>
+</html>

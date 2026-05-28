@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automated Reporting · ExcelWriter, Conditional Formatting, PDF — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --yellow:#E0A800;--yellow-light:#FFF8E1;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --excel-green:#1F7244;--excel-tab:#F5F5F5;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content h2 em{font-style:normal;color:var(--orange-light)}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* ===== Excel-like workbook ===== */
+.xl-frame{background:#fff;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:1rem}
+.xl-bar{background:var(--excel-green);color:#fff;padding:.5rem .9rem;display:flex;align-items:center;gap:.6rem;font-size:.78rem;font-weight:600}
+.xl-bar .xl-file{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,0.18);padding:.15rem .55rem;border-radius:3px;font-size:.72rem}
+.xl-body{min-height:340px;background:#fff;overflow-x:auto}
+.xl-tabbar{background:#F5F5F5;border-top:1px solid var(--border);display:flex;align-items:stretch;font-size:.78rem;overflow-x:auto}
+.xl-tab{padding:.55rem 1.1rem;border-right:1px solid var(--border);font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:var(--text-secondary);cursor:pointer;white-space:nowrap;background:#F5F5F5;transition:background .15s;display:flex;align-items:center;gap:.4rem}
+.xl-tab:hover{background:#EEE}
+.xl-tab.active{background:#fff;color:var(--excel-green);border-top:2px solid var(--excel-green);border-bottom:none;font-weight:700;margin-top:-1px}
+.xl-tab .xl-tab-icon{width:10px;height:10px;border-radius:1px;background:var(--excel-green)}
+.xl-sheet{display:none;padding:1rem 1.2rem}
+.xl-sheet.show{display:block}
+.xl-sheet h3{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.3rem}
+.xl-sheet .xl-sub{font-size:.78rem;color:var(--text-muted);margin-bottom:.8rem}
+.xl-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.75rem}
+.xl-table th,.xl-table td{padding:.4rem .55rem;border:1px solid #DDD;text-align:right}
+.xl-table th{background:#F2F2F2;color:var(--navy);font-weight:700;text-align:center;text-transform:uppercase;font-size:.65rem;letter-spacing:.04em}
+.xl-table td:first-child,.xl-table th:first-child{text-align:left}
+.xl-row-head{background:#F8F8F8;font-weight:700}
+
+/* ===== Conditional formatting ===== */
+.cf-controls{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:1rem}
+.cf-toggle{padding:.55rem .95rem;border:1.5px solid var(--border);background:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.74rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;user-select:none}
+.cf-toggle:hover{border-color:var(--orange);color:var(--orange)}
+.cf-toggle.on{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.cf-toggle .cfcheck{width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;position:relative;flex-shrink:0}
+.cf-toggle.on .cfcheck::after{content:'✓';position:absolute;top:-4px;left:1px;font-size:.78rem}
+
+.cf-table-wrap{background:#fff;border:1px solid var(--border);border-radius:6px;overflow-x:auto;margin-bottom:1rem}
+.cf-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem}
+.cf-table th,.cf-table td{padding:.55rem .8rem;border:1px solid #EEE;position:relative;text-align:right}
+.cf-table th{background:#F2F2F2;color:var(--navy);font-weight:700;text-transform:uppercase;font-size:.65rem;letter-spacing:.04em;text-align:center}
+.cf-table td:first-child,.cf-table th:first-child{text-align:left}
+.cf-table tbody td{transition:all .25s}
+.cf-bar{position:absolute;left:4px;top:50%;transform:translateY(-50%);height:64%;background:rgba(59,125,216,0.35);border-radius:2px;z-index:0;transition:width .3s}
+.cf-table td .cf-val{position:relative;z-index:1}
+.cf-icon{margin-right:.4rem;font-size:.85rem;vertical-align:-1px}
+
+/* ===== PDF builder ===== */
+.pdf-wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:760px){.pdf-wrap{grid-template-columns:1fr}}
+.pdf-sections{display:flex;flex-direction:column;gap:.55rem}
+.pdf-section{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:.85rem 1rem;display:flex;align-items:center;gap:.7rem;cursor:pointer;transition:all .2s;position:relative}
+.pdf-section:hover{border-color:var(--orange);transform:translateY(-1px)}
+.pdf-section.added{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border-color:var(--orange)}
+.pdf-icon{width:36px;height:36px;border-radius:6px;background:var(--bg-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;color:var(--navy)}
+.pdf-section.added .pdf-icon{background:var(--orange);color:#fff}
+.pdf-section-info{flex:1;min-width:0}
+.pdf-section-title{font-size:.85rem;font-weight:600;color:var(--navy);margin-bottom:.05rem}
+.pdf-section-desc{font-size:.7rem;color:var(--text-muted);line-height:1.4}
+.pdf-section-action{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--orange);font-weight:700;flex-shrink:0}
+.pdf-section.added .pdf-section-action{color:var(--green)}
+
+.pdf-preview{background:#fff;border:1px solid var(--border);border-radius:6px;padding:1rem;min-height:380px;position:relative;overflow:hidden}
+.pdf-preview-head{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.6rem;display:flex;justify-content:space-between;align-items:center}
+.pdf-page-stack{position:relative;height:340px;background:linear-gradient(135deg,#F8F8F8,#EEE);border-radius:4px;padding:1rem;overflow:hidden}
+.pdf-empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--text-muted);font-size:.85rem}
+.pdf-empty-icon{font-size:2.5rem;margin-bottom:.3rem;opacity:0.4}
+.pdf-page{position:absolute;background:#fff;border:1px solid #DDD;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,0.08);padding:.6rem;font-size:.55rem;color:var(--navy);transition:all .35s ease;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden}
+.pdf-page .ph{font-family:'DM Serif Display',serif;font-size:.7rem;color:var(--navy);text-align:center;margin-bottom:.3rem;border-bottom:0.5px solid #DDD;padding-bottom:.2rem}
+.pdf-page .pl{font-size:.5rem;color:var(--text-secondary);line-height:1.3}
+.pdf-page svg{margin-top:.3rem}
+.pdf-controls{display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.btn{padding:.55rem 1rem;border:1.5px solid var(--border);background:var(--bg-card);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.btn:hover{border-color:var(--orange);color:var(--orange)}
+.btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark);border-color:var(--orange-dark);color:#fff}
+.btn-reset{background:transparent;border-color:var(--border);color:var(--text-muted);font-size:.7rem;padding:.4rem .8rem}
+
+.readout{background:var(--bg-light);padding:.7rem 1rem;border-radius:5px;border-left:2px solid var(--orange);font-size:.85rem;color:var(--text-secondary);line-height:1.55;margin-top:.6rem}
+.readout strong{color:var(--navy);font-weight:600}
+
+/* code, try-it, footer */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none;white-space:pre}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}.code-block .fn{color:#7FDBCA}.code-block .str{color:#F5C518}.code-block .num{color:#A5D6FF}.code-block .com{color:#7E8AA0;font-style:italic}.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+.try-it code{background:var(--bg-light);padding:.1rem .3rem;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}.header-logo{width:42px;height:64px}.header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}.lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}.lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>08</span></div>
+    <div class="header-title">Automated Reporting</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · The Monday-morning report, automated</div>
+  <h1>From script to <em>shareable artefact</em></h1>
+  <p class="hero-sub">A useful analysis hidden in your laptop is no analysis at all. This module shows you the three formats stakeholders actually open — multi-sheet Excel workbooks, conditionally formatted dashboards, and packaged PDF reports — and how Python builds each one without manual copy-paste.</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">📋</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You're automating the Monday board pack for <em>Saffron Stores</em>, a 60-outlet retail chain</h2>
+      <p>Every Monday 7am, the CFO opens an Excel workbook with last week's sales, inventory, and margins; the COO reads a one-page PDF with the same numbers; the marketing head needs a colour-coded sheet showing which SKUs are flying and which are dying. Until now, an analyst rebuilt all three by hand every weekend. This week, your script does it in 30 seconds.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — MULTI-SHEET EXCEL -->
+  <section class="lesson" id="lesson-xl">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>pandas ExcelWriter — multiple sheets in one workbook</div>
+      <h2>One file the whole leadership team opens</h2>
+      <p class="lesson-intro">A board pack isn't one table — it's five tables on five tabs in one <code>.xlsx</code>. <code>pd.ExcelWriter</code> lets you write any number of DataFrames into the same file, each on its own sheet, in one block of code.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The mental model:</strong> ExcelWriter is a "context manager" — you open it, write each DataFrame to a named sheet, and Python saves the workbook on close. Each <code>to_excel(writer, sheet_name=...)</code> call adds a tab. Click the tabs below to see the workbook leadership receives.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click any tab — switch sheets like Excel</div>
+
+        <div class="xl-frame">
+          <div class="xl-bar">
+            <span>📊</span>
+            <span>Monday Board Pack</span>
+            <span class="xl-file">saffron_2024W12.xlsx</span>
+          </div>
+          <div class="xl-body">
+
+            <div class="xl-sheet show" id="sheet-summary">
+              <h3>Weekly Summary</h3>
+              <div class="xl-sub">High-level KPIs · auto-generated Monday 07:00 IST</div>
+              <table class="xl-table">
+                <thead><tr><th>Metric</th><th>This week</th><th>Last week</th><th>WoW Δ</th><th>Target</th></tr></thead>
+                <tbody>
+                  <tr><td>Revenue (₹ Cr)</td><td>14.82</td><td>13.91</td><td style="color:#1F7244">+6.5%</td><td>15.00</td></tr>
+                  <tr><td>Units sold (k)</td><td>187.4</td><td>180.2</td><td style="color:#1F7244">+4.0%</td><td>190.0</td></tr>
+                  <tr><td>Avg basket (₹)</td><td>791</td><td>772</td><td style="color:#1F7244">+2.5%</td><td>800</td></tr>
+                  <tr><td>Gross margin %</td><td>34.2</td><td>35.1</td><td style="color:#E5484D">−0.9 pp</td><td>35.0</td></tr>
+                  <tr><td>Stockout SKUs</td><td>23</td><td>18</td><td style="color:#E5484D">+5</td><td>&lt; 20</td></tr>
+                  <tr><td>NPS</td><td>62</td><td>61</td><td style="color:#1F7244">+1</td><td>60</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="xl-sheet" id="sheet-sales">
+              <h3>Sales by Region</h3>
+              <div class="xl-sub">Revenue and unit movement across all four regions</div>
+              <table class="xl-table">
+                <thead><tr><th>Region</th><th>Stores</th><th>Revenue (₹L)</th><th>Units</th><th>Avg basket</th><th>WoW %</th></tr></thead>
+                <tbody>
+                  <tr><td>West</td><td>18</td><td>462.8</td><td>58,420</td><td>792</td><td style="color:#1F7244">+8.2%</td></tr>
+                  <tr><td>South</td><td>16</td><td>418.3</td><td>52,890</td><td>791</td><td style="color:#1F7244">+5.8%</td></tr>
+                  <tr><td>North</td><td>15</td><td>374.6</td><td>47,330</td><td>791</td><td style="color:#1F7244">+6.4%</td></tr>
+                  <tr><td>East</td><td>11</td><td>226.5</td><td>28,760</td><td>787</td><td style="color:#E5484D">+1.2%</td></tr>
+                  <tr class="xl-row-head"><td>Total</td><td>60</td><td>1,482.2</td><td>187,400</td><td>791</td><td>+6.5%</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="xl-sheet" id="sheet-inventory">
+              <h3>Inventory by Category</h3>
+              <div class="xl-sub">Days-of-cover and stockouts — flags for replenishment</div>
+              <table class="xl-table">
+                <thead><tr><th>Category</th><th>Units in stock</th><th>Days cover</th><th>Stockouts</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Apparel</td><td>42,310</td><td>28</td><td>3</td><td style="color:#1F7244">Healthy</td></tr>
+                  <tr><td>Footwear</td><td>18,940</td><td>22</td><td>5</td><td style="color:#1F7244">Healthy</td></tr>
+                  <tr><td>Accessories</td><td>11,820</td><td>14</td><td>8</td><td style="color:#E0A800">Watch</td></tr>
+                  <tr><td>Home &amp; Living</td><td>6,520</td><td>9</td><td>4</td><td style="color:#E0A800">Watch</td></tr>
+                  <tr><td>Beauty</td><td>3,210</td><td>4</td><td>3</td><td style="color:#E5484D">Critical</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="xl-sheet" id="sheet-margins">
+              <h3>Margins by SKU Group</h3>
+              <div class="xl-sub">Top 6 SKU groups by revenue contribution</div>
+              <table class="xl-table">
+                <thead><tr><th>SKU group</th><th>Revenue (₹L)</th><th>COGS (₹L)</th><th>Margin %</th><th>Markdown %</th></tr></thead>
+                <tbody>
+                  <tr><td>Premium denim</td><td>184.2</td><td>104.6</td><td>43.2</td><td>4.1</td></tr>
+                  <tr><td>Casual tees</td><td>167.8</td><td>118.5</td><td>29.4</td><td>8.5</td></tr>
+                  <tr><td>Sneakers</td><td>148.6</td><td>92.1</td><td>38.0</td><td>3.2</td></tr>
+                  <tr><td>Ethnic wear</td><td>121.3</td><td>73.4</td><td>39.5</td><td>5.9</td></tr>
+                  <tr><td>Activewear</td><td>98.7</td><td>62.4</td><td>36.8</td><td>2.4</td></tr>
+                  <tr><td>Watches</td><td>74.5</td><td>56.2</td><td>24.6</td><td>11.8</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="xl-sheet" id="sheet-anom">
+              <h3>Anomalies This Week</h3>
+              <div class="xl-sub">Auto-flagged stores deviating &gt; 2σ from category baseline</div>
+              <table class="xl-table">
+                <thead><tr><th>Store</th><th>City</th><th>Metric</th><th>Value</th><th>Expected</th><th>Z-score</th></tr></thead>
+                <tbody>
+                  <tr><td>STR-042</td><td>Pune</td><td>Footfall</td><td>1,820</td><td>3,210</td><td style="color:#E5484D">−2.8</td></tr>
+                  <tr><td>STR-018</td><td>Surat</td><td>Avg basket</td><td>1,247</td><td>780</td><td style="color:#E5484D">+3.1</td></tr>
+                  <tr><td>STR-053</td><td>Lucknow</td><td>Stockouts</td><td>14</td><td>4</td><td style="color:#E5484D">+2.4</td></tr>
+                  <tr><td>STR-027</td><td>Goa</td><td>Markdown %</td><td>22.5</td><td>6.0</td><td style="color:#E5484D">+2.9</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+          <div class="xl-tabbar">
+            <div class="xl-tab active" data-s="summary"   onclick="setSheet('summary',this)"><span class="xl-tab-icon"></span>Summary</div>
+            <div class="xl-tab" data-s="sales"            onclick="setSheet('sales',this)"><span class="xl-tab-icon"></span>Sales</div>
+            <div class="xl-tab" data-s="inventory"        onclick="setSheet('inventory',this)"><span class="xl-tab-icon"></span>Inventory</div>
+            <div class="xl-tab" data-s="margins"          onclick="setSheet('margins',this)"><span class="xl-tab-icon"></span>Margins</div>
+            <div class="xl-tab" data-s="anom"             onclick="setSheet('anom',this)"><span class="xl-tab-icon"></span>Anomalies</div>
+          </div>
+        </div>
+
+        <div class="readout"><strong>The trick:</strong> the moment you have several related tables that "belong together", reach for ExcelWriter. Each table on its own sheet is cleaner than one giant sheet, and easier for stakeholders to skim.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeXl',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeXl"><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="com"># Each of these is a DataFrame your analysis produced</span>
+summary   = <span class="fn">make_summary</span>(week)
+sales     = <span class="fn">make_sales</span>(week)
+inventory = <span class="fn">make_inventory</span>(week)
+margins   = <span class="fn">make_margins</span>(week)
+anomalies = <span class="fn">detect_anomalies</span>(week)
+
+<span class="com"># One file, five sheets, in one block</span>
+<span class="kw">with</span> pd.<span class="fn">ExcelWriter</span>(<span class="str">'saffron_2024W12.xlsx'</span>, engine=<span class="str">'openpyxl'</span>) <span class="kw">as</span> writer:
+    summary.<span class="fn">to_excel</span>(writer,   sheet_name=<span class="str">'Summary'</span>,   index=<span class="kw">False</span>)
+    sales.<span class="fn">to_excel</span>(writer,     sheet_name=<span class="str">'Sales'</span>,     index=<span class="kw">False</span>)
+    inventory.<span class="fn">to_excel</span>(writer, sheet_name=<span class="str">'Inventory'</span>, index=<span class="kw">False</span>)
+    margins.<span class="fn">to_excel</span>(writer,   sheet_name=<span class="str">'Margins'</span>,   index=<span class="kw">False</span>)
+    anomalies.<span class="fn">to_excel</span>(writer, sheet_name=<span class="str">'Anomalies'</span>, index=<span class="kw">False</span>)
+
+<span class="com"># 30 seconds to run · zero copy-paste · auditable code</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Schedule it and forget it</h4>
+        <p>Once the script runs reliably, schedule it (cron, Airflow, a GitHub Action) for Monday 7am. Email the file to the distribution list. You've turned a Sunday evening chore into infrastructure — and you'll never produce a Monday report by hand again.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — CONDITIONAL FORMATTING -->
+  <section class="lesson" id="lesson-cf">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>openpyxl — conditional formatting</div>
+      <h2>The same table, instantly scannable</h2>
+      <p class="lesson-intro">A wall of numbers is hard to read. Conditional formatting puts <em>visual</em> structure on top of the data — bars proportional to value, traffic-light colours for thresholds, icon sets for trend direction. Openpyxl applies it programmatically; your reader's eye lands on what matters in under a second.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The three workhorses:</strong> <code>DataBarRule</code> (an in-cell bar proportional to the value), <code>ColorScaleRule</code> (a colour gradient across a range), and <code>IconSetRule</code> (arrows, traffic lights, flags). Plus simple cell-by-cell highlights with <code>CellIsRule</code>. Toggle each below — watch the same table reveal itself.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Toggle formatting rules — see the table go from "numbers" to "story"</div>
+
+        <div class="cf-controls">
+          <div class="cf-toggle"     data-r="bar"     onclick="togCF('bar',this)"><span class="cfcheck"></span>Data bars (revenue)</div>
+          <div class="cf-toggle"     data-r="scale"   onclick="togCF('scale',this)"><span class="cfcheck"></span>3-colour scale (margin %)</div>
+          <div class="cf-toggle"     data-r="icons"   onclick="togCF('icons',this)"><span class="cfcheck"></span>Traffic-light icons (status)</div>
+          <div class="cf-toggle"     data-r="hi"      onclick="togCF('hi',this)"><span class="cfcheck"></span>Highlight stockouts &gt; 5</div>
+          <button class="btn btn-reset" onclick="resetCF()" style="margin-left:auto">↺ Clear all</button>
+        </div>
+
+        <div class="cf-table-wrap">
+          <table class="cf-table" id="cfTable">
+            <thead><tr><th>Store</th><th>City</th><th>Revenue (₹L)</th><th>Margin %</th><th>Stockouts</th><th>WoW %</th><th>Status</th></tr></thead>
+            <tbody id="cfBody"></tbody>
+          </table>
+        </div>
+
+        <div class="readout" id="cfNote"><strong>Without formatting:</strong> reader has to scan every cell to find the issues. With data bars, scale, and icons applied, the same reader spots the worst row in one second.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeCF',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeCF"><span class="kw">from</span> openpyxl.formatting.rule <span class="kw">import</span> (
+    DataBarRule, ColorScaleRule, IconSetRule, CellIsRule
+)
+<span class="kw">from</span> openpyxl.styles <span class="kw">import</span> PatternFill
+
+ws = writer.sheets[<span class="str">'Stores'</span>]
+
+<span class="com"># 1. Data bars on the Revenue column (C2:C61)</span>
+ws.conditional_formatting.<span class="fn">add</span>(<span class="str">'C2:C61'</span>,
+    <span class="fn">DataBarRule</span>(start_type=<span class="str">'min'</span>, end_type=<span class="str">'max'</span>,
+                color=<span class="str">'3B7DD8'</span>, showValue=<span class="kw">True</span>))
+
+<span class="com"># 2. 3-colour scale on Margin % (D2:D61)</span>
+ws.conditional_formatting.<span class="fn">add</span>(<span class="str">'D2:D61'</span>,
+    <span class="fn">ColorScaleRule</span>(start_type=<span class="str">'min'</span>, start_color=<span class="str">'F8696B'</span>,
+                   mid_type=<span class="str">'percentile'</span>, mid_value=<span class="num">50</span>, mid_color=<span class="str">'FFEB84'</span>,
+                   end_type=<span class="str">'max'</span>, end_color=<span class="str">'63BE7B'</span>))
+
+<span class="com"># 3. Traffic-light icons on the Status column (G2:G61)</span>
+ws.conditional_formatting.<span class="fn">add</span>(<span class="str">'G2:G61'</span>,
+    <span class="fn">IconSetRule</span>(<span class="str">'3TrafficLights1'</span>, <span class="str">'num'</span>, [<span class="num">0</span>, <span class="num">0.33</span>, <span class="num">0.67</span>]))
+
+<span class="com"># 4. Highlight cells above threshold</span>
+red = <span class="fn">PatternFill</span>(<span class="str">'solid'</span>, fgColor=<span class="str">'FDE8E8'</span>)
+ws.conditional_formatting.<span class="fn">add</span>(<span class="str">'E2:E61'</span>,
+    <span class="fn">CellIsRule</span>(operator=<span class="str">'greaterThan'</span>, formula=[<span class="str">'5'</span>], fill=red))</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The 3-second test</h4>
+        <p>Show your formatted sheet to a colleague for 3 seconds and ask "which stores need attention?". If they can point at one, your formatting works. If they hesitate, you have too many colours competing — strip one rule and retest. Conditional formatting is a tool for attention, not decoration.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — PDF -->
+  <section class="lesson" id="lesson-pdf">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>PDF generation</div>
+      <h2>The one-page artefact people actually forward</h2>
+      <p class="lesson-intro">Excel is for the analyst. PDF is for the executive. A clean, branded, multi-section PDF is what gets pasted into a WhatsApp group, attached to a board email, or printed and handed across a desk. Python builds them programmatically with libraries like <code>reportlab</code>, <code>matplotlib.PdfPages</code>, or <code>weasyprint</code>.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The build process:</strong> a PDF is a stack of pages, each page a stack of "flowables" — text, tables, charts, page breaks. Click each section below to assemble the COO's weekly brief. Watch the preview update as the document grows.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click sections to add them to the PDF — see the document assemble</div>
+
+        <div class="pdf-wrap">
+          <div class="pdf-sections">
+            <div class="pdf-section" data-p="cover" onclick="addPdf('cover',this)">
+              <div class="pdf-icon">📄</div>
+              <div class="pdf-section-info">
+                <div class="pdf-section-title">Cover page</div>
+                <div class="pdf-section-desc">Title, period, logo, generated-at timestamp</div>
+              </div>
+              <div class="pdf-section-action">+ Add</div>
+            </div>
+            <div class="pdf-section" data-p="summary" onclick="addPdf('summary',this)">
+              <div class="pdf-icon">📊</div>
+              <div class="pdf-section-info">
+                <div class="pdf-section-title">Executive summary</div>
+                <div class="pdf-section-desc">Six headline KPIs in a compact table</div>
+              </div>
+              <div class="pdf-section-action">+ Add</div>
+            </div>
+            <div class="pdf-section" data-p="chart1" onclick="addPdf('chart1',this)">
+              <div class="pdf-icon">📈</div>
+              <div class="pdf-section-info">
+                <div class="pdf-section-title">Revenue trend chart</div>
+                <div class="pdf-section-desc">12-week revenue line with target line overlay</div>
+              </div>
+              <div class="pdf-section-action">+ Add</div>
+            </div>
+            <div class="pdf-section" data-p="chart2" onclick="addPdf('chart2',this)">
+              <div class="pdf-icon">🏬</div>
+              <div class="pdf-section-info">
+                <div class="pdf-section-title">Region performance bar</div>
+                <div class="pdf-section-desc">Four-region revenue comparison this week</div>
+              </div>
+              <div class="pdf-section-action">+ Add</div>
+            </div>
+            <div class="pdf-section" data-p="table" onclick="addPdf('table',this)">
+              <div class="pdf-icon">📋</div>
+              <div class="pdf-section-info">
+                <div class="pdf-section-title">Anomalies table</div>
+                <div class="pdf-section-desc">Stores deviating &gt; 2σ — needs investigation</div>
+              </div>
+              <div class="pdf-section-action">+ Add</div>
+            </div>
+            <div class="pdf-section" data-p="appendix" onclick="addPdf('appendix',this)">
+              <div class="pdf-icon">📎</div>
+              <div class="pdf-section-info">
+                <div class="pdf-section-title">Appendix &amp; sources</div>
+                <div class="pdf-section-desc">Methodology, queries, and contact for questions</div>
+              </div>
+              <div class="pdf-section-action">+ Add</div>
+            </div>
+          </div>
+
+          <div class="pdf-preview">
+            <div class="pdf-preview-head">
+              <span>📄 saffron_brief_2024W12.pdf</span>
+              <span id="pdfMeta">0 pages</span>
+            </div>
+            <div class="pdf-page-stack" id="pdfStack">
+              <div class="pdf-empty" id="pdfEmpty">
+                <div class="pdf-empty-icon">📄</div>
+                <div>Click sections on the left to assemble your PDF</div>
+              </div>
+            </div>
+            <div class="pdf-controls">
+              <button class="btn btn-primary" onclick="autoBuildPdf()">✦ Build full brief</button>
+              <button class="btn btn-reset" onclick="resetPdf()">↺ Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout" id="pdfNote"><strong>What gets built:</strong> a multi-page PDF combining text, tables, and matplotlib charts. The same script runs every week, producing a consistent artefact your COO can forward without editing.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codePdf',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codePdf"><span class="kw">from</span> matplotlib.backends.backend_pdf <span class="kw">import</span> PdfPages
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="com"># The simplest PDF: one figure per page, stacked</span>
+<span class="kw">with</span> <span class="fn">PdfPages</span>(<span class="str">'saffron_brief_2024W12.pdf'</span>) <span class="kw">as</span> pdf:
+
+    <span class="com"># Page 1: cover</span>
+    fig = plt.<span class="fn">figure</span>(figsize=(<span class="num">8.5</span>, <span class="num">11</span>))
+    fig.<span class="fn">text</span>(<span class="num">0.5</span>, <span class="num">0.5</span>, <span class="str">'Saffron Stores · Week 12 Brief'</span>,
+             ha=<span class="str">'center'</span>, fontsize=<span class="num">22</span>, weight=<span class="str">'bold'</span>)
+    pdf.<span class="fn">savefig</span>(fig); plt.<span class="fn">close</span>(fig)
+
+    <span class="com"># Page 2: revenue trend chart</span>
+    fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="num">8.5</span>, <span class="num">5</span>))
+    ax.<span class="fn">plot</span>(weeks, revenue, color=<span class="str">'#E87A2E'</span>, linewidth=<span class="num">2.5</span>)
+    ax.<span class="fn">set_title</span>(<span class="str">'Weekly Revenue · ₹ Crores'</span>)
+    pdf.<span class="fn">savefig</span>(fig, bbox_inches=<span class="str">'tight'</span>); plt.<span class="fn">close</span>(fig)
+
+<span class="com"># For richer layouts (multi-column, paragraphs, tables): use reportlab</span>
+<span class="kw">from</span> reportlab.platypus <span class="kw">import</span> SimpleDocTemplate, Paragraph, Image, Table
+doc = <span class="fn">SimpleDocTemplate</span>(<span class="str">'brief.pdf'</span>, pagesize=A4)
+doc.<span class="fn">build</span>([
+    <span class="fn">Paragraph</span>(<span class="str">'Week 12 Brief'</span>, styles[<span class="str">'Title'</span>]),
+    <span class="fn">Image</span>(<span class="str">'revenue.png'</span>, width=<span class="num">450</span>, height=<span class="num">280</span>),
+    <span class="fn">Table</span>(kpi_data, colWidths=[<span class="num">120</span>]*<span class="num">4</span>)
+])</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The two-recipient rule</h4>
+        <p>If two or more people open the file every week, automate it. The Monday brief, the daily ops digest, the month-end finance pack — each is a script worth writing once. The first run pays for itself in saved hours; subsequent runs are pure surplus.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-nav">
+  <a href="07-numpy-analysis.html" class="footer-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">← NumPy for Analysis</div>
+    </div>
+  </a>
+  <a href="09-eda-narrative.html" class="footer-link next">
+    <div>
+      <div class="footer-link-meta">Next up</div>
+      <div class="footer-link-title">EDA Narrative →</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+function toggleCode(id, btn){
+  document.getElementById(id).classList.toggle('show');
+  btn.classList.toggle('open');
+}
+
+/* ========== LESSON 1 — TABS ========== */
+function setSheet(s, btn){
+  document.querySelectorAll('.xl-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.xl-sheet').forEach(t=>t.classList.remove('show'));
+  btn.classList.add('active');
+  document.getElementById('sheet-'+s).classList.add('show');
+}
+
+/* ========== LESSON 2 — CONDITIONAL FORMATTING ========== */
+const cfData = [
+  {store:'STR-001', city:'Mumbai',    rev:42.3, margin:38.2, stock:2,  wow:+8.4, status:'good'},
+  {store:'STR-014', city:'Delhi',     rev:38.7, margin:34.5, stock:4,  wow:+5.2, status:'good'},
+  {store:'STR-022', city:'Bengaluru', rev:35.1, margin:32.8, stock:3,  wow:+6.1, status:'good'},
+  {store:'STR-018', city:'Surat',     rev:18.6, margin:41.2, stock:1,  wow:-3.4, status:'warn'},
+  {store:'STR-027', city:'Goa',       rev:24.8, margin:22.1, stock:7,  wow:-1.8, status:'warn'},
+  {store:'STR-042', city:'Pune',      rev:12.3, margin:18.4, stock:12, wow:-9.2, status:'bad'},
+  {store:'STR-053', city:'Lucknow',   rev:9.8,  margin:20.6, stock:14, wow:-12.5,status:'bad'},
+  {store:'STR-031', city:'Chennai',   rev:28.4, margin:35.7, stock:3,  wow:+4.8, status:'good'},
+  {store:'STR-039', city:'Jaipur',    rev:22.5, margin:30.2, stock:6,  wow:+2.1, status:'warn'},
+  {store:'STR-045', city:'Indore',    rev:15.2, margin:26.4, stock:9,  wow:-4.6, status:'warn'}
+];
+let cfOn = {bar:false, scale:false, icons:false, hi:false};
+
+function renderCF(){
+  const body = document.getElementById('cfBody');
+  const maxRev = Math.max(...cfData.map(d=>d.rev));
+  const minM = 18, maxM = 42;
+
+  body.innerHTML = cfData.map(d=>{
+    // revenue cell with optional bar
+    const revBar = cfOn.bar
+      ? `<div class="cf-bar" style="width:${(d.rev/maxRev)*92}%"></div>`
+      : '';
+    // margin color scale
+    let mStyle = '';
+    if(cfOn.scale){
+      const t = (d.margin - minM)/(maxM - minM);
+      const t2 = Math.max(0, Math.min(1, t));
+      let bg;
+      if(t2 < 0.5){
+        const k = t2*2;
+        bg = `rgb(${248 - (248-255)*k}, ${105 + (235-105)*k}, ${107 + (132-107)*k})`; // red->yellow
+      } else {
+        const k = (t2-0.5)*2;
+        bg = `rgb(${255 - (255-99)*k}, ${235 - (235-190)*k}, ${132 - (132-123)*k})`;  // yellow->green
+      }
+      mStyle = `background:${bg};font-weight:700`;
+    }
+    // stockout highlight
+    const stockStyle = cfOn.hi && d.stock > 5 ? 'background:#FDE8E8;color:#E5484D;font-weight:700' : '';
+    // status icons
+    const iconChar = {good:'🟢', warn:'🟡', bad:'🔴'};
+    const statusText = {good:'Healthy', warn:'Watch', bad:'Critical'};
+    const status = cfOn.icons
+      ? `<span class="cf-icon">${iconChar[d.status]}</span>${statusText[d.status]}`
+      : statusText[d.status];
+    const wowColor = d.wow >= 0 ? '#1F7244' : '#E5484D';
+
+    return `<tr>
+      <td>${d.store}</td>
+      <td style="text-align:left">${d.city}</td>
+      <td style="position:relative">${revBar}<span class="cf-val">${d.rev.toFixed(1)}</span></td>
+      <td style="${mStyle}">${d.margin.toFixed(1)}</td>
+      <td style="${stockStyle}">${d.stock}</td>
+      <td style="color:${wowColor}">${d.wow>=0?'+':''}${d.wow.toFixed(1)}%</td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+  updateCFNote();
+}
+function togCF(k, el){
+  cfOn[k] = !cfOn[k];
+  el.classList.toggle('on');
+  renderCF();
+}
+function resetCF(){
+  cfOn = {bar:false, scale:false, icons:false, hi:false};
+  document.querySelectorAll('.cf-toggle').forEach(t=>t.classList.remove('on'));
+  renderCF();
+}
+function updateCFNote(){
+  const n = Object.values(cfOn).filter(Boolean).length;
+  const note = document.getElementById('cfNote');
+  if(n===0){
+    note.innerHTML = `<strong>Without formatting:</strong> reader has to scan every cell to find the issues. Add a rule on the left to see how visual encoding changes that.`;
+  } else if(n===1){
+    note.innerHTML = `<strong>One rule applied:</strong> already easier — your eye now lands on the visually-different cells first. Stack a second rule and watch the table get even more skimmable.`;
+  } else if(n<4){
+    note.innerHTML = `<strong>${n} rules applied:</strong> the worst rows now stand out at a glance. Pune and Lucknow are clearly the stores needing intervention — and you didn't read a single number to learn that.`;
+  } else {
+    note.innerHTML = `<strong>All four rules applied:</strong> peak signal-density. Watch the balance, though — too much formatting and the eye doesn't know where to land. Aim for "instantly readable", not "decorated".`;
+  }
+}
+renderCF();
+
+/* ========== LESSON 3 — PDF BUILDER ========== */
+const pdfOrder = ['cover','summary','chart1','chart2','table','appendix'];
+let pdfAdded = [];
+
+const pdfRenders = {
+  cover: `<div class="ph">Saffron Stores</div><div class="ph" style="font-size:.6rem;border:none">Week 12 Brief · 18 Mar 2024</div><div style="margin-top:1rem"><svg viewBox="0 0 60 60" width="48" height="48"><circle cx="30" cy="30" r="22" fill="#E87A2E" opacity="0.9"/><text x="30" y="36" text-anchor="middle" font-family="DM Serif Display" font-size="18" fill="#fff">S</text></svg></div><div class="pl" style="margin-top:.8rem;text-align:center">Generated automatically · 07:00 IST</div>`,
+  summary: `<div class="ph">Executive Summary</div><div class="pl"><strong>Revenue:</strong> ₹14.82 Cr · +6.5% WoW<br><strong>Units:</strong> 187k · +4.0% WoW<br><strong>Avg basket:</strong> ₹791 · +2.5%<br><strong>Margin:</strong> 34.2% · −0.9pp<br><strong>Stockouts:</strong> 23 SKUs · +5<br><strong>NPS:</strong> 62 · +1</div>`,
+  chart1: `<div class="ph">Weekly Revenue Trend</div><svg viewBox="0 0 120 60" width="100%" height="60"><line x1="10" y1="50" x2="115" y2="50" stroke="#999" stroke-width="0.4"/><line x1="10" y1="10" x2="10" y2="50" stroke="#999" stroke-width="0.4"/><polyline points="14,42 22,40 30,38 38,36 46,32 54,30 62,28 70,26 78,22 86,20 94,18 102,14" stroke="#E87A2E" stroke-width="1.5" fill="none"/><line x1="10" y1="18" x2="115" y2="18" stroke="#3B7DD8" stroke-width="0.4" stroke-dasharray="2,1"/></svg><div class="pl" style="font-size:.45rem;margin-top:.2rem">Dashed = target · Solid = actual revenue (₹ Cr)</div>`,
+  chart2: `<div class="ph">Revenue by Region</div><svg viewBox="0 0 120 60" width="100%" height="60"><line x1="10" y1="50" x2="115" y2="50" stroke="#999" stroke-width="0.4"/><rect x="18" y="14" width="18" height="36" fill="#E87A2E"/><rect x="42" y="20" width="18" height="30" fill="#F5943E"/><rect x="66" y="24" width="18" height="26" fill="#E87A2E"/><rect x="90" y="34" width="18" height="16" fill="#F5943E"/><text x="27" y="58" text-anchor="middle" font-size="3" fill="#666">West</text><text x="51" y="58" text-anchor="middle" font-size="3" fill="#666">South</text><text x="75" y="58" text-anchor="middle" font-size="3" fill="#666">North</text><text x="99" y="58" text-anchor="middle" font-size="3" fill="#666">East</text></svg>`,
+  table: `<div class="ph">Anomalies This Week</div><div class="pl"><strong>STR-042 · Pune</strong> — Footfall z=−2.8<br><strong>STR-018 · Surat</strong> — Basket z=+3.1<br><strong>STR-053 · Lucknow</strong> — Stockouts z=+2.4<br><strong>STR-027 · Goa</strong> — Markdown z=+2.9</div>`,
+  appendix: `<div class="ph">Appendix &amp; Sources</div><div class="pl"><strong>Methodology:</strong> z-score over 8-week baseline, threshold ±2.0σ.<br><strong>Data:</strong> snowflake.saffron.sales, snowflake.saffron.inv.<br><strong>Code:</strong> github.com/saffron/weekly-brief<br><strong>Questions:</strong> analytics@saffron.in</div>`
+};
+
+function renderPdfStack(){
+  const stack = document.getElementById('pdfStack');
+  const empty = document.getElementById('pdfEmpty');
+  const meta = document.getElementById('pdfMeta');
+  meta.textContent = pdfAdded.length === 0 ? '0 pages' : `${pdfAdded.length} page${pdfAdded.length>1?'s':''}`;
+
+  if(pdfAdded.length === 0){
+    empty.style.display = 'block';
+    stack.querySelectorAll('.pdf-page').forEach(p=>p.remove());
+    return;
+  }
+  empty.style.display = 'none';
+  stack.querySelectorAll('.pdf-page').forEach(p=>p.remove());
+
+  // render fanned stack
+  pdfAdded.forEach((key, idx)=>{
+    const total = pdfAdded.length;
+    const div = document.createElement('div');
+    div.className = 'pdf-page';
+    const offset = idx * 16;
+    const stackTop = 14 + offset;
+    const stackLeft = 14 + idx*6;
+    div.style.top = `${stackTop}px`;
+    div.style.left = `${stackLeft}px`;
+    div.style.width = `calc(100% - ${28 + (total-1)*6}px)`;
+    div.style.height = `${280 - (total-1)*8}px`;
+    div.style.zIndex = idx + 10;
+    div.innerHTML = pdfRenders[key];
+    stack.appendChild(div);
+  });
+
+  // note
+  const note = document.getElementById('pdfNote');
+  if(pdfAdded.length === 1){
+    note.innerHTML = `<strong>One page in:</strong> a PDF builds up like a stack of pages. Each call to <code>pdf.savefig(fig)</code> adds the next page. Click more sections to keep building.`;
+  } else if(pdfAdded.length < 5){
+    note.innerHTML = `<strong>${pdfAdded.length} pages so far:</strong> the brief is taking shape. Cover, headline numbers, charts — each page does one job. Order matters: most-skimmed content first.`;
+  } else {
+    note.innerHTML = `<strong>Full ${pdfAdded.length}-page brief:</strong> exactly what hits the COO's inbox at 07:30 every Monday. Same script next week — only the numbers change.`;
+  }
+}
+function addPdf(key, el){
+  if(pdfAdded.includes(key)){
+    pdfAdded = pdfAdded.filter(k=>k!==key);
+    el.classList.remove('added');
+    el.querySelector('.pdf-section-action').textContent = '+ Add';
+  } else {
+    pdfAdded.push(key);
+    el.classList.add('added');
+    el.querySelector('.pdf-section-action').textContent = '✓ Added';
+  }
+  // re-sort according to canonical order
+  pdfAdded.sort((a,b)=>pdfOrder.indexOf(a)-pdfOrder.indexOf(b));
+  renderPdfStack();
+}
+function autoBuildPdf(){
+  pdfAdded = [...pdfOrder];
+  document.querySelectorAll('.pdf-section').forEach(el=>{
+    el.classList.add('added');
+    el.querySelector('.pdf-section-action').textContent = '✓ Added';
+  });
+  renderPdfStack();
+}
+function resetPdf(){
+  pdfAdded = [];
+  document.querySelectorAll('.pdf-section').forEach(el=>{
+    el.classList.remove('added');
+    el.querySelector('.pdf-section-action').textContent = '+ Add';
+  });
+  renderPdfStack();
+}
+renderPdfStack();
+</script>
+</body>
+</html>

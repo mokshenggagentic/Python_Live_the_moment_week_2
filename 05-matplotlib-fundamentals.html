@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matplotlib Fundamentals · Figure, Axes, Annotations, Print Quality — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --yellow:#E0A800;--yellow-light:#FFF8E1;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content h2 em{font-style:normal;color:var(--orange-light)}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* ========== LESSON 1 — FIG/AXES ANATOMY ========== */
+.anatomy-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.5rem;margin-bottom:1rem;position:relative}
+.fig-canvas{position:relative;height:340px;background:#FCF8F2;border:2px dashed #D6C9B9;border-radius:6px;padding:30px}
+.fig-canvas .fig-label{position:absolute;top:-10px;left:14px;background:#fff;padding:0 .5rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);font-weight:700}
+.fig-canvas .fig-label.act{color:var(--orange)}
+.suptitle{text-align:center;font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.3rem;cursor:pointer;padding:.1rem .5rem;border-radius:4px;transition:all .2s}
+.suptitle:hover{background:var(--orange-glow)}
+.suptitle.act{background:var(--orange-glow);outline:2px solid var(--orange)}
+.suptitle.off{display:none}
+.ax-area{position:relative;height:calc(100% - 40px);background:#fff;border:1.5px solid var(--navy);border-radius:4px;padding:20px 16px 28px 36px;cursor:pointer;transition:all .2s}
+.ax-area.act{background:#FFF5E6;border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-glow)}
+.ax-title{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:.78rem;color:var(--navy);font-weight:600;cursor:pointer;padding:.05rem .4rem;border-radius:3px;transition:all .2s}
+.ax-title:hover{background:var(--orange-glow)}
+.ax-title.act{background:var(--orange-glow);outline:1.5px solid var(--orange)}
+.ax-title.off{display:none}
+.ax-ylabel{position:absolute;left:6px;top:50%;transform:translateY(-50%) rotate(-90deg);font-size:.72rem;color:var(--text-secondary);font-weight:600;cursor:pointer;padding:.05rem .4rem;border-radius:3px;transition:all .2s;white-space:nowrap}
+.ax-ylabel:hover{background:var(--orange-glow)}
+.ax-ylabel.act{background:var(--orange-glow);outline:1.5px solid var(--orange)}
+.ax-ylabel.off{display:none}
+.ax-xlabel{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:.72rem;color:var(--text-secondary);font-weight:600;cursor:pointer;padding:.05rem .4rem;border-radius:3px;transition:all .2s}
+.ax-xlabel:hover{background:var(--orange-glow)}
+.ax-xlabel.act{background:var(--orange-glow);outline:1.5px solid var(--orange)}
+.ax-xlabel.off{display:none}
+.legend-box{position:absolute;top:30px;right:18px;background:#fff;border:1px solid var(--border);border-radius:4px;padding:.3rem .5rem;font-size:.65rem;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:.15rem}
+.legend-box:hover{border-color:var(--orange)}
+.legend-box.act{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-glow)}
+.legend-box.off{display:none}
+.legend-box .lg-row{display:flex;align-items:center;gap:.3rem;color:var(--text-secondary)}
+.legend-box .lg-dot{width:10px;height:2px}
+.ax-grid line{stroke:#E5DDD4;stroke-width:1;stroke-dasharray:3,3}
+.ax-grid line.act{stroke:var(--orange);stroke-dasharray:none;opacity:.4}
+.anatomy-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem;margin-top:1rem}
+.part-chip{padding:.6rem .8rem;background:var(--bg-card);border:1.5px solid var(--border);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.74rem;cursor:pointer;transition:all .2s;color:var(--text-secondary);text-align:center}
+.part-chip:hover{border-color:var(--orange);color:var(--orange)}
+.part-chip.act{background:var(--orange);border-color:var(--orange);color:#fff}
+.part-chip .desc{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:.65rem;font-weight:600;color:var(--text-muted);margin-top:.2rem;text-transform:none;letter-spacing:0}
+.part-chip.act .desc{color:rgba(255,255,255,0.85)}
+.anatomy-readout{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-top:1rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;min-height:60px}
+.anatomy-readout .com{color:#7E8AA0;font-style:italic}
+.anatomy-readout .fn{color:#7FDBCA}
+.anatomy-readout .str{color:#F5C518}
+
+/* ========== LESSON 2 — SUBPLOTS BUILDER ========== */
+.subplot-grid{display:grid;gap:.6rem;margin-bottom:1rem}
+.subplot-grid.g11{grid-template-columns:1fr}
+.subplot-grid.g12{grid-template-columns:1fr 1fr}
+.subplot-grid.g21{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.subplot-grid.g22{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.subplot-grid.g23{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr}
+.sp-cell{background:#fff;border:2px dashed var(--border);border-radius:6px;min-height:130px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.sp-cell:hover{border-color:var(--orange);border-style:solid}
+.sp-cell.filled{border-style:solid;border-color:var(--navy);background:linear-gradient(135deg,#fff,#FFF8F0)}
+.sp-cell .placeholder{color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.sp-cell .placeholder .plus{font-size:1.5rem;color:var(--orange)}
+.sp-cell .ax-tag{position:absolute;top:4px;left:6px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text-muted);background:rgba(255,255,255,0.85);padding:0 .3rem;border-radius:3px}
+.sp-cell svg{width:100%;height:100%}
+.sp-grid-pick{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;align-items:center}
+.sp-grid-pick label{font-size:.78rem;color:var(--text-muted);margin-right:.3rem}
+.gpick{padding:.5rem .9rem;border:1.5px solid var(--border);background:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.gpick:hover{border-color:var(--orange);color:var(--orange)}
+.gpick.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.sp-chart-picker{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.97);display:none;flex-direction:column;justify-content:center;align-items:center;gap:.4rem;padding:.4rem;z-index:3}
+.sp-cell .sp-chart-picker.show{display:flex}
+.sp-chart-picker .opt{font-size:.7rem;padding:.3rem .7rem;border-radius:4px;background:var(--bg-light);cursor:pointer;font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--navy);width:90%;text-align:center;transition:all .15s}
+.sp-chart-picker .opt:hover{background:var(--orange);color:#fff}
+
+/* ========== LESSON 3 — ANNOTATIONS ========== */
+.anno-chart-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;margin-bottom:1rem}
+.anno-chart-title{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--navy);text-align:center;margin-bottom:.4rem;min-height:1.4rem}
+.anno-svg{width:100%;height:300px;display:block;cursor:crosshair}
+.anno-svg .pt{cursor:pointer}
+.anno-svg .pt circle{transition:all .2s}
+.anno-svg .pt:hover circle{r:8;fill:var(--orange)}
+.anno-svg .annotated circle{fill:var(--orange);stroke:#fff;stroke-width:2}
+.anno-controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
+
+/* ========== LESSON 4 — PRO FORMATTING ========== */
+.fmt-preview{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;margin-bottom:1rem;transition:all .25s}
+.fmt-preview.t-default{background:#fff}
+.fmt-preview.t-seaborn{background:#EAEAF2;padding:1.5rem}
+.fmt-preview.t-ggplot{background:#E5E5E5;padding:1.5rem}
+.fmt-preview.t-fivethirtyeight{background:#F0F0F0;padding:1.5rem}
+.fmt-preview.t-dark{background:#1C1B22;color:#fff}
+.fmt-preview.t-dark .fmt-title,.fmt-preview.t-dark .fmt-axis{color:#fff}
+.fmt-preview.t-dark .fmt-legend{background:#2A2933;color:#fff;border-color:#3D3C47}
+.fmt-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);text-align:center;margin-bottom:.4rem;display:none}
+.fmt-title.show{display:block}
+.fmt-svg{width:100%;height:240px;display:block}
+.fmt-axis{font-size:.7rem;color:var(--text-muted);text-align:center;margin-top:.3rem;display:none}
+.fmt-axis.show{display:block}
+.fmt-legend{display:none;background:#fff;border:1px solid var(--border);border-radius:4px;padding:.35rem .6rem;font-size:.7rem;color:var(--text-secondary);width:fit-content;margin-left:auto;margin-right:0;gap:.5rem;flex-direction:column}
+.fmt-legend.show{display:flex}
+.fmt-legend-row{display:flex;align-items:center;gap:.4rem}
+.fmt-legend-dot{width:14px;height:3px}
+.toggle-row{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:.8rem}
+.toggle{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .9rem;border:1.5px solid var(--border);background:#fff;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.75rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s;user-select:none}
+.toggle:hover{border-color:var(--orange);color:var(--orange)}
+.toggle.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.toggle .tcheck{width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;position:relative;flex-shrink:0}
+.toggle.on .tcheck::after{content:'✓';position:absolute;top:-4px;left:1px;font-size:.78rem}
+.theme-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem;align-items:center}
+.theme-row label{font-size:.78rem;color:var(--text-muted);margin-right:.3rem;font-family:'JetBrains Mono',monospace}
+
+/* ========== LESSON 5 — PRINT QUALITY ========== */
+.print-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:760px){.print-wrap{grid-template-columns:1fr}}
+.print-side{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;text-align:center}
+.print-side-head{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.6rem}
+.print-img-box{position:relative;height:170px;background:var(--bg-light);border-radius:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.print-img-box svg{transition:filter .25s, image-rendering .25s;width:100%;height:100%}
+.print-img-box.low svg{filter:blur(1.4px);image-rendering:pixelated}
+.print-img-box.med svg{filter:blur(0.3px)}
+.print-img-box.high svg{filter:none}
+.print-meta-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-top:.7rem}
+.print-meta{background:var(--bg-light);border-radius:6px;padding:.4rem;text-align:center}
+.print-meta-lab{font-size:.6rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.15rem}
+.print-meta-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;color:var(--navy)}
+.dpi-control{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem 1.2rem;margin-bottom:1rem}
+.slider-row{display:grid;grid-template-columns:140px 1fr 80px;gap:1rem;align-items:center;margin-bottom:.6rem}
+@media(max-width:680px){.slider-row{grid-template-columns:1fr;gap:.3rem}}
+.slider-row label{font-size:.78rem;color:var(--text-secondary);font-weight:600;font-family:'JetBrains Mono',monospace}
+.slider-row input[type=range]{width:100%;-webkit-appearance:none;height:6px;background:linear-gradient(to right,var(--orange-light),var(--orange));border-radius:3px;outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer;box-shadow:0 2px 6px rgba(43,45,66,0.15)}
+.slider-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--orange);text-align:right}
+.fmt-pick{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.fpick{padding:.4rem .8rem;border:1.5px solid var(--border);background:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.fpick:hover{border-color:var(--orange);color:var(--orange)}
+.fpick.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.use-case{background:var(--blue-light);border:1px solid var(--blue);border-left:3px solid var(--blue);color:var(--navy);border-radius:6px;padding:.7rem 1rem;margin-top:.8rem;font-size:.82rem;line-height:1.55}
+.use-case strong{color:var(--blue)}
+
+/* ========== Generic buttons / code / try-it ========== */
+.btn{padding:.55rem 1rem;border:1.5px solid var(--border);background:var(--bg-card);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.btn:hover{border-color:var(--orange);color:var(--orange)}
+.btn.active{background:var(--navy-dark);border-color:var(--navy-dark);color:#fff}
+.btn-primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark);border-color:var(--orange-dark);color:#fff}
+.btn-reset{background:transparent;border-color:var(--border);color:var(--text-muted);font-size:.7rem;padding:.4rem .8rem}
+
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none;white-space:pre}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}
+.code-block .fn{color:#7FDBCA}
+.code-block .str{color:#F5C518}
+.code-block .num{color:#A5D6FF}
+.code-block .com{color:#7E8AA0;font-style:italic}
+.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+.try-it code{background:var(--bg-light);padding:.1rem .3rem;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}
+  .header-logo{width:42px;height:64px}
+  .header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}
+  .lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}
+  .lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>05</span></div>
+    <div class="header-title">Matplotlib Fundamentals</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · Click to learn the canvas</div>
+  <h1>Charts that <em>actually get read</em></h1>
+  <p class="hero-sub">Matplotlib gives you total control over what ends up on the page — and total responsibility for making it readable. Five lessons in, you'll understand the canvas under every chart, lay out grids of plots that talk to each other, drop a story-defining annotation on the right peak, and export at quality the print team won't reject.</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">📊</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You're building the year-end dashboard for <em>Lighthouse Capital</em>, a fintech</h2>
+      <p>The board sees one slide deck per quarter and they remember the charts, not the words. Your job: take a year of revenue, transaction, and risk data and turn it into images that survive a printed report, a 12-inch laptop screen, and a CFO who reads them at 5am on a phone. Same data, three contexts — and matplotlib handles all three.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — FIGURE / AXES -->
+  <section class="lesson" id="lesson-anatomy">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>Figure &amp; Axes architecture</div>
+      <h2>The canvas, and the picture frames sitting on it</h2>
+      <p class="lesson-intro">Every matplotlib chart is two objects in a Russian-doll arrangement. The <strong>Figure</strong> is the whole canvas — the sheet of paper. Inside it sit one or more <strong>Axes</strong> — the framed plotting areas. Almost every styling decision attaches to one or the other, so knowing which is which is half the battle.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The mental model:</strong> a Figure is like a poster; an Axes is one panel on that poster. Titles, axis labels, gridlines, legends — all live on the Axes. Page size, layout, and the overall <em>suptitle</em> live on the Figure. Click any part below to see what it is and what code controls it.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click any part of the chart — or any chip below — to inspect it</div>
+
+        <div class="anatomy-wrap">
+          <div class="fig-canvas">
+            <div class="fig-label" id="figLabel">fig (Figure)</div>
+            <div class="suptitle" id="suptitle" onclick="hi('suptitle')">Lighthouse Capital · FY 2024 Performance</div>
+            <div class="ax-area" id="axArea" onclick="hi('ax')">
+              <div class="ax-title" id="axTitle" onclick="hi('title');event.stopPropagation()">Quarterly Revenue (₹ Cr)</div>
+              <div class="ax-ylabel" id="axYL" onclick="hi('ylabel');event.stopPropagation()">Revenue</div>
+              <div class="ax-xlabel" id="axXL" onclick="hi('xlabel');event.stopPropagation()">Quarter</div>
+              <svg viewBox="0 0 400 180" preserveAspectRatio="none" style="width:100%;height:100%">
+                <g class="ax-grid" id="axGrid">
+                  <line x1="0" y1="36" x2="400" y2="36"/><line x1="0" y1="72" x2="400" y2="72"/>
+                  <line x1="0" y1="108" x2="400" y2="108"/><line x1="0" y1="144" x2="400" y2="144"/>
+                </g>
+                <polyline points="40,140 130,90 220,70 310,40" stroke="#E87A2E" stroke-width="2.5" fill="none"/>
+                <circle cx="40"  cy="140" r="4" fill="#E87A2E"/>
+                <circle cx="130" cy="90"  r="4" fill="#E87A2E"/>
+                <circle cx="220" cy="70"  r="4" fill="#E87A2E"/>
+                <circle cx="310" cy="40"  r="4" fill="#E87A2E"/>
+                <polyline points="40,150 130,130 220,118 310,108" stroke="#3B7DD8" stroke-width="2" fill="none" stroke-dasharray="4,3"/>
+              </svg>
+              <div class="legend-box" id="axLeg" onclick="hi('legend');event.stopPropagation()">
+                <div class="lg-row"><span class="lg-dot" style="background:#E87A2E"></span>Revenue</div>
+                <div class="lg-row"><span class="lg-dot" style="background:#3B7DD8;border-top:1px dashed #3B7DD8"></span>Target</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="anatomy-parts">
+            <div class="part-chip" onclick="hi('fig')">fig<span class="desc">the whole canvas</span></div>
+            <div class="part-chip" onclick="hi('suptitle')">fig.suptitle<span class="desc">poster-level title</span></div>
+            <div class="part-chip" onclick="hi('ax')">ax<span class="desc">the plotting panel</span></div>
+            <div class="part-chip" onclick="hi('title')">ax.set_title<span class="desc">panel heading</span></div>
+            <div class="part-chip" onclick="hi('xlabel')">ax.set_xlabel<span class="desc">x-axis label</span></div>
+            <div class="part-chip" onclick="hi('ylabel')">ax.set_ylabel<span class="desc">y-axis label</span></div>
+            <div class="part-chip" onclick="hi('grid')">ax.grid<span class="desc">gridlines</span></div>
+            <div class="part-chip" onclick="hi('legend')">ax.legend<span class="desc">colour key</span></div>
+          </div>
+
+          <div class="anatomy-readout" id="anaOut"><span class="com"># Click anything above — code and explanation appear here</span></div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeAna',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeAna"><span class="com"># The two objects that build every chart</span>
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="num">8</span>, <span class="num">5</span>))   <span class="com"># the canvas + one panel</span>
+
+ax.<span class="fn">plot</span>(quarter, revenue, label=<span class="str">'Revenue'</span>)
+ax.<span class="fn">plot</span>(quarter, target,  label=<span class="str">'Target'</span>, linestyle=<span class="str">'--'</span>)
+
+ax.<span class="fn">set_title</span>(<span class="str">'Quarterly Revenue (₹ Cr)'</span>)    <span class="com"># belongs to the Axes</span>
+ax.<span class="fn">set_xlabel</span>(<span class="str">'Quarter'</span>)
+ax.<span class="fn">set_ylabel</span>(<span class="str">'Revenue'</span>)
+ax.<span class="fn">grid</span>(<span class="kw">True</span>, linestyle=<span class="str">':'</span>, alpha=<span class="num">0.4</span>)
+ax.<span class="fn">legend</span>()
+
+fig.<span class="fn">suptitle</span>(<span class="str">'Lighthouse Capital · FY 2024'</span>)   <span class="com"># belongs to the Figure</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Why does the distinction matter?</h4>
+        <p>If you have <em>multiple</em> panels and want one heading across all of them, you need <code>fig.suptitle</code>, not <code>ax.set_title</code>. If you want gridlines on only one panel, you call <code>ax.grid</code> on that specific Axes. The whole API stays consistent once you internalise which thing owns what.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — SUBPLOTS -->
+  <section class="lesson" id="lesson-subplots">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>Subplots</div>
+      <h2>Multiple panels, one story</h2>
+      <p class="lesson-intro">Most real reports compare several views: revenue trend <em>and</em> margin <em>and</em> geographic mix. Cramming them into one chart hides the story. Splitting them into a grid of subplots lets each one breathe — and lets the eye compare across panels.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The pattern:</strong> <code>fig, axes = plt.subplots(nrows, ncols)</code> gives you a Figure plus a grid of Axes you can index like a 2-D array. Each cell is an independent panel.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Pick a grid — then click empty cells to add charts</div>
+
+        <div class="sp-grid-pick">
+          <label>grid =</label>
+          <button class="gpick" data-g="g11" onclick="setGrid('g11',this)">1×1</button>
+          <button class="gpick" data-g="g12" onclick="setGrid('g12',this)">1×2</button>
+          <button class="gpick" data-g="g21" onclick="setGrid('g21',this)">2×1</button>
+          <button class="gpick active" data-g="g22" onclick="setGrid('g22',this)">2×2</button>
+          <button class="gpick" data-g="g23" onclick="setGrid('g23',this)">2×3</button>
+          <button class="btn-reset btn" onclick="resetSubplots()" style="margin-left:auto">↺ Clear</button>
+        </div>
+
+        <div class="subplot-grid g22" id="spGrid"></div>
+
+        <div class="anatomy-readout" id="spOut"><span class="com"># Click empty cells, pick a chart type</span></div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeSub',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeSub"><span class="com"># A 2x2 grid of panels, each independently controlled</span>
+fig, axes = plt.<span class="fn">subplots</span>(nrows=<span class="num">2</span>, ncols=<span class="num">2</span>, figsize=(<span class="num">11</span>, <span class="num">8</span>))
+
+axes[<span class="num">0</span>, <span class="num">0</span>].<span class="fn">plot</span>(months, revenue)              <span class="com"># top-left: line</span>
+axes[<span class="num">0</span>, <span class="num">0</span>].<span class="fn">set_title</span>(<span class="str">'Revenue trend'</span>)
+
+axes[<span class="num">0</span>, <span class="num">1</span>].<span class="fn">bar</span>(cities, deposits)               <span class="com"># top-right: bar</span>
+axes[<span class="num">0</span>, <span class="num">1</span>].<span class="fn">set_title</span>(<span class="str">'Deposits by city'</span>)
+
+axes[<span class="num">1</span>, <span class="num">0</span>].<span class="fn">scatter</span>(risk_score, default_rate)
+axes[<span class="num">1</span>, <span class="num">1</span>].<span class="fn">pie</span>(segment_share, labels=segments)
+
+fig.<span class="fn">tight_layout</span>()                            <span class="com"># auto-spaces panels</span></div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The single rule for good multi-panel charts</h4>
+        <p>If panels share an axis (same months, same categories), use <code>sharex=True</code> or <code>sharey=True</code> so the eye doesn't re-anchor between them. The story flows; the comparison sharpens.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — ANNOTATIONS -->
+  <section class="lesson" id="lesson-anno">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Annotations</div>
+      <h2>Tell the reader what the chart is for</h2>
+      <p class="lesson-intro">A chart without a callout asks the reader to find the insight. A chart <em>with</em> an annotation hands it to them. <code>ax.annotate</code> drops text + an optional arrow at the data point that matters. One sentence pinned to a peak turns a chart into a story.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>How to read the demo:</strong> below is FY24 monthly active users at Lighthouse. Click any month to annotate that point. Click again to remove. Notice how the same chart goes from "interesting" to "narrative" with two annotations.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click any orange dot to add a callout — click again to remove</div>
+
+        <div class="anno-chart-wrap">
+          <div class="anno-chart-title" id="annoTitle">Monthly Active Users — FY 2024</div>
+          <svg class="anno-svg" id="annoSvg" viewBox="0 0 700 280" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="anno-controls">
+          <button class="btn btn-primary" onclick="autoAnno()">✦ Auto-annotate the key story</button>
+          <button class="btn btn-reset" onclick="clearAnno()">↺ Clear all callouts</button>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeAnno',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeAnno"><span class="com"># A single annotation that turns a chart into a story</span>
+ax.<span class="fn">annotate</span>(
+    <span class="str">'Festive launch'</span>,             <span class="com"># the text</span>
+    xy=(<span class="num">10</span>, users[<span class="num">10</span>]),         <span class="com"># the point being pointed to (Oct)</span>
+    xytext=(<span class="num">11</span>, users[<span class="num">10</span>] + <span class="num">120</span>),  <span class="com"># where the text sits</span>
+    arrowprops=<span class="kw">dict</span>(arrowstyle=<span class="str">'-&gt;'</span>, color=<span class="str">'#2B2D42'</span>),
+    fontsize=<span class="num">10</span>,
+    ha=<span class="str">'left'</span>
+)
+
+<span class="com"># For a quick label-only annotation (no arrow)</span>
+ax.<span class="fn">text</span>(month, value, <span class="str">'+38% MoM'</span>, color=<span class="str">'#E87A2E'</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The 30-second test</h4>
+        <p>Show your chart to someone for 30 seconds. If they can repeat the punchline, you've earned the chart. If not, the chart needed an annotation. Most "the chart didn't land" failures are missing callouts, not missing data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 4 — PROFESSIONAL FORMATTING -->
+  <section class="lesson" id="lesson-fmt">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">4</span>Professional formatting</div>
+      <h2>Title. Labels. Grid. Legend. Theme.</h2>
+      <p class="lesson-intro">The default matplotlib chart is functional and ugly — fine for exploration, wrong for a board pack. Five small additions transform it. Toggle each below and watch the same data become presentable.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The five-step polish:</strong> a clear title says what; axis labels say what's measured; gridlines help the eye estimate; a legend explains the colours; a style theme picks a consistent visual register. Skip any one and the chart looks unfinished.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Turn things on — see how each addition lifts the chart</div>
+
+        <div class="toggle-row">
+          <div class="toggle" data-t="title" onclick="toggleFmt('title',this)"><span class="tcheck"></span>title</div>
+          <div class="toggle" data-t="axis" onclick="toggleFmt('axis',this)"><span class="tcheck"></span>axis labels</div>
+          <div class="toggle" data-t="grid" onclick="toggleFmt('grid',this)"><span class="tcheck"></span>gridlines</div>
+          <div class="toggle" data-t="legend" onclick="toggleFmt('legend',this)"><span class="tcheck"></span>legend</div>
+        </div>
+
+        <div class="theme-row">
+          <label>style =</label>
+          <button class="gpick active" data-th="default" onclick="setTheme('default',this)">default</button>
+          <button class="gpick" data-th="seaborn" onclick="setTheme('seaborn',this)">seaborn</button>
+          <button class="gpick" data-th="ggplot" onclick="setTheme('ggplot',this)">ggplot</button>
+          <button class="gpick" data-th="fivethirtyeight" onclick="setTheme('fivethirtyeight',this)">fivethirtyeight</button>
+          <button class="gpick" data-th="dark" onclick="setTheme('dark',this)">dark_background</button>
+        </div>
+
+        <div class="fmt-preview t-default" id="fmtPrev">
+          <div class="fmt-title" id="fmtTitle">Lighthouse Capital · Daily Transactions, FY 2024</div>
+          <div class="fmt-legend" id="fmtLeg">
+            <div class="fmt-legend-row"><span class="fmt-legend-dot" style="background:#E87A2E"></span>Mumbai</div>
+            <div class="fmt-legend-row"><span class="fmt-legend-dot" style="background:#3B7DD8"></span>Bengaluru</div>
+            <div class="fmt-legend-row"><span class="fmt-legend-dot" style="background:#7C5CD7"></span>Delhi</div>
+          </div>
+          <svg class="fmt-svg" id="fmtSvg" viewBox="0 0 700 220" preserveAspectRatio="none"></svg>
+          <div class="fmt-axis" id="fmtAxis">Month →</div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeFmt',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeFmt"><span class="com"># A board-ready chart in 8 lines</span>
+plt.<span class="fn">style</span>.<span class="fn">use</span>(<span class="str">'seaborn-v0_8'</span>)             <span class="com"># consistent visual register</span>
+
+fig, ax = plt.<span class="fn">subplots</span>(figsize=(<span class="num">10</span>, <span class="num">5</span>))
+
+ax.<span class="fn">plot</span>(months, mumbai,    label=<span class="str">'Mumbai'</span>)
+ax.<span class="fn">plot</span>(months, bengaluru, label=<span class="str">'Bengaluru'</span>)
+ax.<span class="fn">plot</span>(months, delhi,     label=<span class="str">'Delhi'</span>)
+
+ax.<span class="fn">set_title</span>(<span class="str">'Daily Transactions · FY 2024'</span>, fontsize=<span class="num">13</span>, weight=<span class="str">'bold'</span>)
+ax.<span class="fn">set_xlabel</span>(<span class="str">'Month'</span>)
+ax.<span class="fn">set_ylabel</span>(<span class="str">'Transactions (lakh/day)'</span>)
+ax.<span class="fn">grid</span>(<span class="kw">True</span>, alpha=<span class="num">0.3</span>)
+ax.<span class="fn">legend</span>(loc=<span class="str">'upper left'</span>, frameon=<span class="kw">False</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Pick one style and stick to it</h4>
+        <p>Your whole report should use the same theme. Switching between default and ggplot mid-deck signals "I made this last night, hastily". Set <code>plt.style.use(...)</code> at the top of your notebook and forget it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 5 — SAVING AT PRINT QUALITY -->
+  <section class="lesson" id="lesson-save">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">5</span>Saving at print quality</div>
+      <h2>Pixels for screens, vectors for paper</h2>
+      <p class="lesson-intro">A chart that looks crisp in Jupyter can look like soup when printed. <code>plt.savefig()</code> takes a DPI (dots per inch) and a format. The two together decide whether the chart survives projection, A4 print, and zoom-to-fit on a phone.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>The simple rules:</strong> for screen-only, 100 DPI PNG is fine. For a printed board pack, 300 DPI. For something that will be resized — a poster, a logo, a chart embedded in a Word file the printer will scale — use a vector format (<code>.svg</code> or <code>.pdf</code>) and DPI stops mattering.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Move the DPI slider — watch the left preview degrade, the right one stay sharp</div>
+
+        <div class="print-wrap">
+          <div class="print-side">
+            <div class="print-side-head">PNG · raster (pixels)</div>
+            <div class="print-img-box low" id="prPng">
+              <svg viewBox="0 0 200 130" preserveAspectRatio="xMidYMid meet">
+                <rect x="0" y="0" width="200" height="130" fill="#fff"/>
+                <polyline points="20,100 50,75 80,80 110,50 140,55 170,30" stroke="#E87A2E" stroke-width="2.5" fill="none"/>
+                <text x="100" y="15" text-anchor="middle" font-family="serif" font-size="11" fill="#2B2D42">Revenue (₹ Cr)</text>
+                <line x1="20" y1="115" x2="180" y2="115" stroke="#9597A6" stroke-width="0.8"/>
+                <line x1="20" y1="20" x2="20" y2="115" stroke="#9597A6" stroke-width="0.8"/>
+              </svg>
+            </div>
+            <div class="print-meta-row">
+              <div class="print-meta"><div class="print-meta-lab">format</div><div class="print-meta-val">PNG</div></div>
+              <div class="print-meta"><div class="print-meta-lab">DPI</div><div class="print-meta-val" id="pngDpi">72</div></div>
+              <div class="print-meta"><div class="print-meta-lab">file size</div><div class="print-meta-val" id="pngSize">~24 KB</div></div>
+            </div>
+          </div>
+          <div class="print-side">
+            <div class="print-side-head">SVG · vector (math)</div>
+            <div class="print-img-box high">
+              <svg viewBox="0 0 200 130" preserveAspectRatio="xMidYMid meet">
+                <rect x="0" y="0" width="200" height="130" fill="#fff"/>
+                <polyline points="20,100 50,75 80,80 110,50 140,55 170,30" stroke="#E87A2E" stroke-width="2.5" fill="none"/>
+                <text x="100" y="15" text-anchor="middle" font-family="serif" font-size="11" fill="#2B2D42">Revenue (₹ Cr)</text>
+                <line x1="20" y1="115" x2="180" y2="115" stroke="#9597A6" stroke-width="0.8"/>
+                <line x1="20" y1="20" x2="20" y2="115" stroke="#9597A6" stroke-width="0.8"/>
+              </svg>
+            </div>
+            <div class="print-meta-row">
+              <div class="print-meta"><div class="print-meta-lab">format</div><div class="print-meta-val">SVG</div></div>
+              <div class="print-meta"><div class="print-meta-lab">DPI</div><div class="print-meta-val">∞</div></div>
+              <div class="print-meta"><div class="print-meta-lab">file size</div><div class="print-meta-val">~6 KB</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dpi-control">
+          <div class="slider-row">
+            <label>dpi =</label>
+            <input type="range" id="dpiSlide" min="72" max="600" value="72" step="1" oninput="updateDpi()">
+            <div class="slider-val"><span id="dpiVal">72</span> dpi</div>
+          </div>
+          <div class="use-case" id="dpiAdvice">
+            <strong>72 DPI:</strong> fine for an internal Slack share, but text will look fuzzy when printed. Bump to 150 for emails, 300 for board packs, 600 for camera-ready publication.
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeSave',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeSave"><span class="com"># Screen / Slack / quick share</span>
+fig.<span class="fn">savefig</span>(<span class="str">'chart.png'</span>, dpi=<span class="num">100</span>, bbox_inches=<span class="str">'tight'</span>)
+
+<span class="com"># Board pack / printed deliverable</span>
+fig.<span class="fn">savefig</span>(<span class="str">'chart.png'</span>, dpi=<span class="num">300</span>, bbox_inches=<span class="str">'tight'</span>)
+
+<span class="com"># Anything that may be resized — use vectors, DPI is irrelevant</span>
+fig.<span class="fn">savefig</span>(<span class="str">'chart.svg'</span>, bbox_inches=<span class="str">'tight'</span>)
+fig.<span class="fn">savefig</span>(<span class="str">'chart.pdf'</span>, bbox_inches=<span class="str">'tight'</span>)
+
+<span class="com"># A transparent background so the chart works on any slide colour</span>
+fig.<span class="fn">savefig</span>(<span class="str">'chart.png'</span>, dpi=<span class="num">300</span>, transparent=<span class="kw">True</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The <code>bbox_inches='tight'</code> habit</h4>
+        <p>Matplotlib leaves generous white margins by default. <code>bbox_inches='tight'</code> trims them to fit the actual content. Once you taste tight crops, you'll never go back — and your slide will stop looking like it's floating in a swimming pool.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-nav">
+  <a href="04-numpy-aggregation.html" class="footer-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">← NumPy Aggregation</div>
+    </div>
+  </a>
+  <a href="06-seaborn-statistical.html" class="footer-link next">
+    <div>
+      <div class="footer-link-meta">Next up</div>
+      <div class="footer-link-title">Seaborn for Stats →</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+function toggleCode(id, btn){
+  document.getElementById(id).classList.toggle('show');
+  btn.classList.toggle('open');
+}
+
+/* ============= LESSON 1 — ANATOMY ============= */
+const anaInfo = {
+  fig:      {label:'fig', code:'fig = plt.figure(figsize=(10, 6))', note:'The Figure is the whole canvas — page size, DPI, suptitle live here. It can hold multiple Axes.'},
+  ax:       {label:'ax (Axes)', code:'fig, ax = plt.subplots()', note:'An Axes is one plotting panel. Almost every label, gridline, and tick belongs to a specific Axes.'},
+  suptitle: {label:'fig.suptitle', code:"fig.suptitle('Lighthouse Capital · FY 2024')", note:'Headline that sits above all panels — belongs to the Figure, not any individual Axes.'},
+  title:    {label:'ax.set_title', code:"ax.set_title('Quarterly Revenue (₹ Cr)')", note:'Heading for one panel. If you have a 2×2 grid, you can give each panel its own title.'},
+  xlabel:   {label:'ax.set_xlabel', code:"ax.set_xlabel('Quarter')", note:'What the horizontal axis measures. Without it, the reader has to infer — and they usually won\'t.'},
+  ylabel:   {label:'ax.set_ylabel', code:"ax.set_ylabel('Revenue')", note:'What the vertical axis measures. Include units in the label: "Revenue (₹ Cr)" beats just "Revenue".'},
+  grid:     {label:'ax.grid', code:"ax.grid(True, linestyle=':', alpha=0.4)", note:'Light gridlines help the eye estimate values without competing with the data. Keep them subtle.'},
+  legend:   {label:'ax.legend', code:"ax.legend(loc='upper left', frameon=False)", note:'The colour key. Only show it when you have multiple series — one line doesn\'t need a legend.'}
+};
+function hi(part){
+  ['fig','ax','suptitle','title','xlabel','ylabel','grid','legend'].forEach(p=>{
+    document.querySelectorAll(`[data-part="${p}"]`).forEach(el=>el.classList.remove('act'));
+  });
+  document.getElementById('figLabel').classList.remove('act');
+  document.getElementById('suptitle').classList.remove('act');
+  document.getElementById('axArea').classList.remove('act');
+  document.getElementById('axTitle').classList.remove('act');
+  document.getElementById('axXL').classList.remove('act');
+  document.getElementById('axYL').classList.remove('act');
+  document.getElementById('axLeg').classList.remove('act');
+  document.querySelectorAll('.part-chip').forEach(c=>c.classList.remove('act'));
+  document.querySelectorAll('#axGrid line').forEach(l=>l.classList.remove('act'));
+
+  const map = {
+    fig:'figLabel', suptitle:'suptitle', ax:'axArea', title:'axTitle',
+    xlabel:'axXL', ylabel:'axYL', legend:'axLeg'
+  };
+  if(map[part]) document.getElementById(map[part]).classList.add('act');
+  if(part==='grid'){ document.querySelectorAll('#axGrid line').forEach(l=>l.classList.add('act')); }
+  // light up matching chip
+  document.querySelectorAll('.part-chip').forEach(c=>{
+    if(c.getAttribute('onclick').includes(`'${part}'`)) c.classList.add('act');
+  });
+
+  const info = anaInfo[part];
+  if(info){
+    document.getElementById('anaOut').innerHTML =
+      `<span class="com"># ${info.label}</span>\n<span class="fn">${info.code}</span>\n<span class="com"># ${info.note}</span>`;
+  }
+}
+
+/* ============= LESSON 2 — SUBPLOTS ============= */
+let spGrid = 'g22';
+let spCells = {};
+
+function spSize(){
+  return {g11:1,g12:2,g21:2,g22:4,g23:6}[spGrid];
+}
+function renderSp(){
+  const root = document.getElementById('spGrid');
+  root.className = 'subplot-grid '+spGrid;
+  root.innerHTML = '';
+  const n = spSize();
+  const rcMap = {
+    g11:['[0]'], g12:['[0]','[1]'], g21:['[0]','[1]'],
+    g22:['[0,0]','[0,1]','[1,0]','[1,1]'], g23:['[0,0]','[0,1]','[0,2]','[1,0]','[1,1]','[1,2]']
+  };
+  for(let i=0;i<n;i++){
+    const cell = document.createElement('div');
+    const filled = !!spCells[i];
+    cell.className = 'sp-cell' + (filled?' filled':'');
+    cell.setAttribute('data-i', i);
+    cell.onclick = ()=>spClick(i);
+    cell.innerHTML = `<div class="ax-tag">axes${rcMap[spGrid][i]}</div>` +
+      (filled ? renderSpChart(spCells[i]) : `<div class="placeholder"><div class="plus">+</div>click to add</div>`) +
+      `<div class="sp-chart-picker">
+        <div class="opt" onclick="event.stopPropagation();spAdd(${i},'line')">line — trend</div>
+        <div class="opt" onclick="event.stopPropagation();spAdd(${i},'bar')">bar — categories</div>
+        <div class="opt" onclick="event.stopPropagation();spAdd(${i},'scatter')">scatter — pairs</div>
+        <div class="opt" onclick="event.stopPropagation();spAdd(${i},'pie')">pie — composition</div>
+       </div>`;
+    root.appendChild(cell);
+  }
+  // readout
+  const filledList = Object.entries(spCells).map(([i,t])=>`axes${rcMap[spGrid][i]} → ${t}`);
+  if(filledList.length===0){
+    document.getElementById('spOut').innerHTML = `<span class="com"># grid set: ${spGrid.replace('g','')} — click empty cells to add charts</span>`;
+  } else {
+    document.getElementById('spOut').innerHTML = `<span class="com"># grid ${spGrid.replace('g','')} — current layout:</span>\n` +
+      filledList.map(s=>`<span class="fn">${s}</span>`).join('\n');
+  }
+}
+function renderSpChart(type){
+  if(type==='line') return `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><polyline points="6,50 25,32 45,38 65,22 88,12" stroke="#E87A2E" stroke-width="2" fill="none"/><circle cx="6" cy="50" r="1.6" fill="#E87A2E"/><circle cx="88" cy="12" r="1.6" fill="#E87A2E"/></svg>`;
+  if(type==='bar') return `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><rect x="8" y="32" width="13" height="22" fill="#E87A2E"/><rect x="28" y="18" width="13" height="36" fill="#F5943E"/><rect x="48" y="40" width="13" height="14" fill="#E87A2E"/><rect x="68" y="22" width="13" height="32" fill="#F5943E"/></svg>`;
+  if(type==='scatter') return `<svg viewBox="0 0 100 60" preserveAspectRatio="none"><circle cx="18" cy="46" r="2" fill="#E87A2E"/><circle cx="30" cy="38" r="2" fill="#E87A2E"/><circle cx="42" cy="32" r="2" fill="#E87A2E"/><circle cx="56" cy="25" r="2" fill="#E87A2E"/><circle cx="68" cy="18" r="2" fill="#E87A2E"/><circle cx="80" cy="14" r="2" fill="#E87A2E"/><circle cx="35" cy="48" r="2" fill="#3B7DD8"/><circle cx="60" cy="42" r="2" fill="#3B7DD8"/></svg>`;
+  if(type==='pie') return `<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#E87A2E"/><path d="M30,30 L30,8 A22,22 0 0,1 49,40 Z" fill="#F5943E"/><path d="M30,30 L49,40 A22,22 0 0,1 18,49 Z" fill="#3B7DD8"/></svg>`;
+  return '';
+}
+function spClick(i){
+  if(spCells[i]){
+    delete spCells[i];
+    renderSp();
+    return;
+  }
+  document.querySelectorAll('.sp-chart-picker.show').forEach(p=>p.classList.remove('show'));
+  const cell = document.querySelector(`[data-i="${i}"] .sp-chart-picker`);
+  if(cell) cell.classList.add('show');
+}
+function spAdd(i, type){ spCells[i] = type; renderSp(); }
+function setGrid(g, btn){
+  spGrid = g;
+  spCells = {};
+  document.querySelectorAll('[data-g]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSp();
+}
+function resetSubplots(){ spCells = {}; renderSp(); }
+renderSp();
+
+/* ============= LESSON 3 — ANNOTATIONS ============= */
+const annoData = [
+  {m:'Jan', v:42000},{m:'Feb', v:44500},{m:'Mar', v:47000},{m:'Apr', v:52000},
+  {m:'May', v:51000},{m:'Jun', v:55000},{m:'Jul', v:58000},{m:'Aug', v:61000},
+  {m:'Sep', v:64000},{m:'Oct', v:92000},{m:'Nov', v:88000},{m:'Dec', v:84000}
+];
+const annoTexts = {
+  3:  'Q1 close push',
+  6:  'New onboarding flow',
+  9:  'Festive launch — peak',
+  10: '+38% MoM growth',
+  11: 'Holiday slowdown'
+};
+let annotated = new Set();
+
+function renderAnno(){
+  const svg = document.getElementById('annoSvg');
+  const W = 700, H = 280, pad = {l:55, r:30, t:30, b:40};
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  const maxV = 100000, minV = 30000;
+  const xFor = i => pad.l + (i/(annoData.length-1)) * innerW;
+  const yFor = v => pad.t + (1 - (v-minV)/(maxV-minV)) * innerH;
+
+  let html = '';
+  // axes
+  html += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9597A6" stroke-width="1"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#9597A6" stroke-width="1"/>`;
+  // gridlines + y-ticks
+  [30000,50000,70000,90000].forEach(v=>{
+    html += `<line x1="${pad.l}" y1="${yFor(v)}" x2="${W-pad.r}" y2="${yFor(v)}" stroke="#E5DDD4" stroke-width="0.8" stroke-dasharray="3,3"/>`;
+    html += `<text x="${pad.l-8}" y="${yFor(v)+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#9597A6">${(v/1000)}k</text>`;
+  });
+  // line
+  const pts = annoData.map((d,i)=>`${xFor(i)},${yFor(d.v)}`).join(' ');
+  html += `<polyline points="${pts}" stroke="#E87A2E" stroke-width="2.5" fill="none"/>`;
+  // x-ticks
+  annoData.forEach((d,i)=>{
+    html += `<text x="${xFor(i)}" y="${H-pad.b+18}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${d.m}</text>`;
+  });
+  // points (clickable)
+  annoData.forEach((d,i)=>{
+    const cls = annotated.has(i) ? 'pt annotated' : 'pt';
+    html += `<g class="${cls}" onclick="toggleAnno(${i})"><circle cx="${xFor(i)}" cy="${yFor(d.v)}" r="5" fill="#fff" stroke="#E87A2E" stroke-width="2"/></g>`;
+  });
+  // annotations
+  annotated.forEach(i=>{
+    const d = annoData[i];
+    const txt = annoTexts[i] || `${d.m}: ${d.v.toLocaleString('en-IN')}`;
+    const px = xFor(i), py = yFor(d.v);
+    const offX = (i > annoData.length-3) ? -8 : 10;
+    const tx = px + offX;
+    const ty = py - 25;
+    const anchor = (i > annoData.length-3) ? 'end' : 'start';
+    html += `<line x1="${px}" y1="${py-6}" x2="${tx}" y2="${ty+4}" stroke="#2B2D42" stroke-width="1.2" stroke-dasharray="2,2"/>`;
+    html += `<rect x="${tx + (anchor==='end'?-txt.length*5.6-10:-4)}" y="${ty-12}" width="${txt.length*5.6+14}" height="20" rx="3" fill="#2B2D42"/>`;
+    html += `<text x="${tx + (anchor==='end'?-7:3)}" y="${ty+2}" text-anchor="${anchor}" font-family="Plus Jakarta Sans" font-size="11" fill="#fff" font-weight="600">${txt}</text>`;
+  });
+
+  svg.innerHTML = html;
+}
+function toggleAnno(i){
+  if(annotated.has(i)) annotated.delete(i); else annotated.add(i);
+  renderAnno();
+}
+function autoAnno(){ annotated = new Set([9, 10]); renderAnno(); }
+function clearAnno(){ annotated.clear(); renderAnno(); }
+renderAnno();
+
+/* ============= LESSON 4 — FORMATTING ============= */
+let fmtOn = {title:false, axis:false, grid:false, legend:false};
+let fmtTheme = 'default';
+
+function renderFmtChart(){
+  const svg = document.getElementById('fmtSvg');
+  const W=700, H=220, pad={l:50,r:80,t:18,b:30};
+  const innerW = W - pad.l - pad.r, innerH = H - pad.t - pad.b;
+  const months = 12;
+  // 3 series
+  const series = [
+    {name:'Mumbai',    color:'#E87A2E', vals:[42,46,51,55,58,60,63,68,72,75,71,73]},
+    {name:'Bengaluru', color:'#3B7DD8', vals:[34,36,39,42,46,49,52,55,58,62,64,66]},
+    {name:'Delhi',     color:'#7C5CD7', vals:[28,30,32,34,38,40,43,46,49,52,55,58]}
+  ];
+  const maxV = 80;
+  const xFor = i => pad.l + (i/(months-1)) * innerW;
+  const yFor = v => pad.t + (1 - v/maxV) * innerH;
+
+  let html = '';
+  // gridlines (if on)
+  if(fmtOn.grid){
+    [20,40,60,80].forEach(v=>{
+      html += `<line x1="${pad.l}" y1="${yFor(v)}" x2="${W-pad.r}" y2="${yFor(v)}" stroke="${fmtTheme==='dark'?'#3D3C47':'#D9D9D9'}" stroke-width="0.8" stroke-dasharray="3,3"/>`;
+    });
+  }
+  // axes
+  const axColor = fmtTheme==='dark' ? '#9597A6' : '#9597A6';
+  html += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="${axColor}" stroke-width="1"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="${axColor}" stroke-width="1"/>`;
+  // y ticks (only if axis on)
+  if(fmtOn.axis){
+    [0,20,40,60,80].forEach(v=>{
+      html += `<text x="${pad.l-8}" y="${yFor(v)+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="${fmtTheme==='dark'?'#9597A6':'#6B6D7B'}">${v}</text>`;
+    });
+  }
+  // lines
+  series.forEach(s=>{
+    const pts = s.vals.map((v,i)=>`${xFor(i)},${yFor(v)}`).join(' ');
+    html += `<polyline points="${pts}" stroke="${s.color}" stroke-width="2.2" fill="none"/>`;
+  });
+  // x tick labels (only if axis on)
+  if(fmtOn.axis){
+    const mlabs=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    mlabs.forEach((m,i)=>{
+      html += `<text x="${xFor(i)}" y="${H-pad.b+15}" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="${fmtTheme==='dark'?'#9597A6':'#6B6D7B'}">${m}</text>`;
+    });
+  }
+  svg.innerHTML = html;
+}
+function applyFmt(){
+  document.getElementById('fmtTitle').classList.toggle('show', fmtOn.title);
+  document.getElementById('fmtAxis').classList.toggle('show', fmtOn.axis);
+  document.getElementById('fmtLeg').classList.toggle('show', fmtOn.legend);
+  document.getElementById('fmtPrev').className = 'fmt-preview t-'+fmtTheme;
+  renderFmtChart();
+}
+function toggleFmt(k, el){
+  fmtOn[k] = !fmtOn[k];
+  el.classList.toggle('on');
+  applyFmt();
+}
+function setTheme(th, btn){
+  fmtTheme = th;
+  document.querySelectorAll('[data-th]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFmt();
+}
+applyFmt();
+
+/* ============= LESSON 5 — DPI ============= */
+function updateDpi(){
+  const v = +document.getElementById('dpiSlide').value;
+  document.getElementById('dpiVal').textContent = v;
+  document.getElementById('pngDpi').textContent = v;
+  // file size approx
+  const kb = Math.round(24 + (v-72)*0.85);
+  document.getElementById('pngSize').textContent = `~${kb} KB`;
+  const box = document.getElementById('prPng');
+  box.classList.remove('low','med','high');
+  if(v < 100) box.classList.add('low');
+  else if(v < 250) box.classList.add('med');
+  else box.classList.add('high');
+
+  const advice = document.getElementById('dpiAdvice');
+  if(v < 100){
+    advice.innerHTML = '<strong>'+v+' DPI:</strong> fine for an internal Slack share, but text will look fuzzy when printed. Bump to 150 for emails, 300 for board packs, 600 for camera-ready publication.';
+  } else if(v < 200){
+    advice.innerHTML = '<strong>'+v+' DPI:</strong> good for email attachments and on-screen presentations. Just shy of print-grade for serious documents.';
+  } else if(v < 400){
+    advice.innerHTML = '<strong>'+v+' DPI:</strong> board-pack ready. Crisp on A4 and projector alike. The industry standard for "print this and hand it out".';
+  } else {
+    advice.innerHTML = '<strong>'+v+' DPI:</strong> camera-ready / publication grade. Files get big — use only when you actually need this resolution.';
+  }
+}
+updateDpi();
+</script>
+</body>
+</html>

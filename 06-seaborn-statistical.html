@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seaborn for Statistical Visualisation · Distributions, Correlations, Pair Plots — MokshPath</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--red:#E5484D;--red-light:#FDE8E8;
+  --blue:#3B7DD8;--blue-light:#E3EEFB;--purple:#7C5CD7;--purple-light:#EDE6FB;
+  --yellow:#E0A800;--yellow-light:#FFF8E1;
+  --code-bg:#1A1B2E;--code-text:#E5DDD4;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);
+  --radius:14px;--radius-sm:8px
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;line-height:1.5}
+
+.header{background:var(--bg-card);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;flex-direction:column;gap:.1rem}
+.header-crumb{font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.header-crumb span{color:var(--orange)}
+.header-title{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--navy);line-height:1.1}
+.header-logo{width:54px;height:84px;flex-shrink:0}
+
+.hero{padding:3.5rem 2rem 2rem;max-width:1100px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem 1rem;border-radius:50px;background:var(--orange-glow);color:var(--orange);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.2rem}
+.hero-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--orange);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:.7}}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.13;color:var(--navy);margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero-sub{font-size:1.05rem;color:var(--text-secondary);line-height:1.7;max-width:680px;margin:0 auto 2rem}
+
+.case-study{max-width:1100px;margin:0 auto 3rem;padding:0 2rem}
+.case-study-card{background:linear-gradient(135deg,var(--navy-dark),var(--navy));border-radius:var(--radius);padding:2rem 2.5rem;color:#fff;display:flex;gap:1.5rem;align-items:center;position:relative;overflow:hidden}
+.case-study-card::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;border-radius:50%;background:rgba(232,122,46,0.12)}
+.case-study-icon{width:64px;height:64px;border-radius:16px;background:var(--orange);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.8rem;box-shadow:0 4px 20px rgba(232,122,46,0.4);position:relative;z-index:1}
+.case-study-content{position:relative;z-index:1}
+.case-study-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);margin-bottom:.3rem}
+.case-study-content h2{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.case-study-content h2 em{font-style:normal;color:var(--orange-light)}
+.case-study-content p{font-size:.92rem;color:rgba(255,255,255,0.75);line-height:1.6;max-width:760px}
+
+.lessons{max-width:1100px;margin:0 auto;padding:0 2rem 4rem}
+.lesson{background:var(--bg-card);border-radius:var(--radius);margin-bottom:2.5rem;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.lesson-head{padding:1.8rem 2rem 1.3rem;border-bottom:1px solid var(--border);background:var(--bg-light)}
+.lesson-num{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.lesson-num-circle{width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem}
+.lesson-head h2{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:.4rem;line-height:1.2}
+.lesson-head .lesson-intro{font-size:.95rem;color:var(--text-secondary);line-height:1.65;max-width:780px}
+.lesson-body{padding:2rem}
+
+.explain{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-bottom:1.5rem;border-left:3px solid var(--orange);font-size:.9rem;color:var(--text-secondary);line-height:1.65}
+.explain strong{color:var(--navy);font-weight:600}
+.explain code{background:#fff;padding:.1rem .4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.82em;color:var(--orange-dark);border:1px solid var(--border)}
+
+.demo{background:var(--bg-light);border-radius:var(--radius);padding:1.5rem;border:1px dashed var(--border)}
+.demo-title{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem}
+.demo-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--orange)}
+
+/* Plot card */
+.plot-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;margin-bottom:1rem}
+.plot-card-title{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--navy);text-align:center;margin-bottom:.4rem}
+.plot-card-sub{font-size:.72rem;color:var(--text-muted);text-align:center;margin-bottom:.7rem;font-style:italic}
+
+/* Tabs */
+.tab-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.tab{padding:.55rem 1rem;border-radius:8px;border:1.5px solid var(--border);background:#fff;font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s}
+.tab:hover{border-color:var(--orange);color:var(--orange)}
+.tab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* Heatmap */
+.heat-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:760px){.heat-wrap{grid-template-columns:1fr}}
+.heat-grid{display:grid;gap:2px;background:var(--border);padding:2px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.72rem}
+.heat-cell{padding:.6rem .3rem;text-align:center;font-weight:600;cursor:pointer;transition:all .2s;background:#fff;color:var(--navy);border-radius:2px;position:relative}
+.heat-cell:hover{outline:2px solid var(--orange);z-index:2}
+.heat-cell.diag{background:#444;color:#fff}
+.heat-cell.label{cursor:default;background:var(--bg-light);font-weight:700;font-size:.65rem;text-transform:uppercase;letter-spacing:.04em;color:var(--navy)}
+.heat-cell.selected{outline:3px solid var(--orange);z-index:3}
+.heat-side{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem}
+.heat-side-head{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.6rem;text-align:center}
+.heat-pair{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--navy);font-weight:700;text-align:center;margin-bottom:.4rem;min-height:1.2rem}
+.heat-corr{font-family:'JetBrains Mono',monospace;font-size:1.4rem;font-weight:700;text-align:center;margin-bottom:.5rem;color:var(--orange)}
+.heat-corr.pos{color:var(--green)}
+.heat-corr.neg{color:var(--red)}
+.heat-scatter{width:100%;height:160px}
+.heat-note{font-size:.78rem;color:var(--text-secondary);line-height:1.5;margin-top:.6rem;padding:.55rem .7rem;background:var(--bg-light);border-radius:5px;border-left:2px solid var(--orange)}
+.heat-legend{display:flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.7rem;color:var(--text-muted);justify-content:center}
+.heat-legend-bar{flex:1;max-width:200px;height:14px;border-radius:3px;background:linear-gradient(to right,#3B7DD8,#fff,#E5484D)}
+
+/* Pair plot */
+.pair-vars{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1rem;align-items:center}
+.pair-vars label{font-size:.78rem;color:var(--text-muted);margin-right:.3rem;font-family:'JetBrains Mono',monospace}
+.pchip{padding:.45rem .85rem;border:1.5px solid var(--border);background:#fff;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:600;cursor:pointer;color:var(--text-secondary);transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.pchip:hover{border-color:var(--orange);color:var(--orange)}
+.pchip.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.pchip .pcheck{width:13px;height:13px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.pchip.on .pcheck::after{content:'✓';position:absolute;top:-3px;left:1px;font-size:.7rem}
+.pair-grid{display:grid;gap:6px;background:var(--border);padding:6px;border-radius:6px}
+.pair-mini{background:#fff;border-radius:3px;padding:6px;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pair-mini svg{width:100%;height:100%}
+.pair-mini-lab{position:absolute;top:4px;left:6px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--text-muted);font-weight:600}
+.pair-mini.diag{background:#FFF8F0}
+
+/* Categorical */
+.cat-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.cat-svg-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;margin-bottom:1rem}
+.cat-svg{width:100%;height:300px}
+.cat-readout{font-size:.85rem;color:var(--text-secondary);line-height:1.55;margin-top:.6rem;background:var(--bg-light);padding:.7rem 1rem;border-radius:5px;border-left:2px solid var(--orange)}
+.cat-readout strong{color:var(--navy);font-weight:600}
+
+/* Slider */
+.slider-row{display:grid;grid-template-columns:140px 1fr 80px;gap:1rem;align-items:center;margin-bottom:.8rem}
+@media(max-width:680px){.slider-row{grid-template-columns:1fr;gap:.3rem}}
+.slider-row label{font-size:.78rem;color:var(--text-secondary);font-weight:600;font-family:'JetBrains Mono',monospace}
+.slider-row input[type=range]{width:100%;-webkit-appearance:none;height:6px;background:linear-gradient(to right,var(--orange-light),var(--orange));border-radius:3px;outline:none}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer}
+.slider-row input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--orange);cursor:pointer}
+.slider-val{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:700;color:var(--orange);text-align:right}
+
+/* Code, try-it, footer (same) */
+.code-toggle{margin-top:1.2rem}
+.code-toggle-btn{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem 1rem;font-size:.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s}
+.code-toggle-btn:hover{border-color:var(--orange);color:var(--orange)}
+.code-toggle-btn svg{width:13px;height:13px;transition:transform .2s}
+.code-toggle-btn.open svg{transform:rotate(90deg)}
+.code-block{background:var(--code-bg);color:var(--code-text);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.8rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.65;overflow-x:auto;display:none;white-space:pre}
+.code-block.show{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.code-block .kw{color:#FF8B6B}.code-block .fn{color:#7FDBCA}.code-block .str{color:#F5C518}.code-block .num{color:#A5D6FF}.code-block .com{color:#7E8AA0;font-style:italic}.code-block .var{color:#F5943E}
+
+.try-it{background:linear-gradient(135deg,#FFF8F0,#FCF1E8);border:1px solid #F0DBC8;border-radius:var(--radius-sm);padding:1.3rem 1.5rem;margin-top:1.5rem}
+.try-it-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:.45rem;display:flex;align-items:center;gap:.4rem}
+.try-it h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.35rem}
+.try-it p{font-size:.85rem;color:var(--text-secondary);line-height:1.6}
+.try-it code{background:var(--bg-light);padding:.1rem .3rem;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+
+.footer-nav{max-width:1100px;margin:0 auto;padding:0 2rem 4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-link{flex:1;min-width:200px;background:var(--bg-card);padding:1.2rem 1.4rem;border-radius:var(--radius-sm);border:1px solid var(--border);text-decoration:none;color:var(--text-primary);display:flex;align-items:center;gap:.8rem;transition:all .25s}
+.footer-link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.footer-link.next{justify-content:flex-end;text-align:right}
+.footer-link-meta{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.2rem}
+.footer-link-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy)}
+.footer-link svg{width:18px;height:18px;color:var(--orange);flex-shrink:0}
+
+.footer-base{background:var(--navy-dark);color:rgba(255,255,255,0.55);padding:1.5rem 2rem;text-align:center;font-size:.78rem}
+.footer-base span{color:var(--orange)}
+
+@media(max-width:680px){
+  .header{padding:.8rem 1rem}.header-logo{width:42px;height:64px}.header-title{font-size:1rem}
+  .hero{padding:2.5rem 1rem 1rem}.lessons,.case-study,.footer-nav{padding-left:1rem;padding-right:1rem}
+  .lesson-body{padding:1.2rem}.lesson-head{padding:1.3rem 1.3rem 1rem}
+  .case-study-card{flex-direction:column;text-align:center;padding:1.6rem;gap:1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="header-crumb">Foundations · Module <span>06</span></div>
+    <div class="header-title">Seaborn for Statistics</div>
+  </div>
+  <svg class="header-logo" viewBox="0 0 955 1486" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MokshPath logo">
+    <path d="M493.477 314.275H460.795C456.99 314.275 453.906 317.356 453.906 321.155C453.906 324.955 456.99 328.035 460.795 328.035H493.477C497.282 328.035 500.366 324.955 500.366 321.155C500.366 317.356 497.282 314.275 493.477 314.275Z" fill="#EF7F1A"/>
+    <path d="M493.477 333.881H460.795C456.99 333.881 453.906 336.961 453.906 340.761C453.906 344.561 456.99 347.641 460.795 347.641H493.477C497.282 347.641 500.366 344.561 500.366 340.761C500.366 336.961 497.282 333.881 493.477 333.881Z" fill="#EF7F1A"/>
+    <path d="M493.477 353.486H460.795C456.99 353.486 453.906 356.567 453.906 360.366C453.906 364.166 456.99 367.246 460.795 367.246H493.477C497.282 367.246 500.366 364.166 500.366 360.366C500.366 356.567 497.282 353.486 493.477 353.486Z" fill="#EF7F1A"/>
+    <path d="M660.991 1316.23H299.4V1478.7H660.991V1316.23Z" fill="#2F1D19"/>
+    <path d="M660.991 1016.12H299.4V1178.6H660.991V1016.12Z" fill="#A34E1C"/>
+    <path d="M740.832 490.575C778.018 490.575 808.162 454.086 808.162 409.075C808.162 364.063 778.018 327.574 740.832 327.574C703.647 327.574 673.502 364.063 673.502 409.075C673.502 454.086 703.647 490.575 740.832 490.575Z" fill="#D9DADA"/>
+    <path d="M210.549 490.575C247.734 490.575 277.879 454.086 277.879 409.075C277.879 364.063 247.734 327.574 210.549 327.574C173.364 327.574 143.219 364.063 143.219 409.075C143.219 454.086 173.364 490.575 210.549 490.575Z" fill="#D9DADA"/>
+    <path d="M475.7 57.6211C652.854 57.6211 759.123 184.726 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 184.726 298.545 57.6211 475.7 57.6211Z" fill="#D1D0CC"/>
+    <path d="M690.083 149.617C734.816 202.179 759.123 273.834 759.123 355.488C759.123 526.249 699.228 703.848 475.7 703.848C252.154 703.848 192.26 526.249 192.26 355.488C192.26 280.244 212.891 213.495 251.129 162.352C239.864 193.872 233.642 228.349 233.642 264.467C233.642 414.579 340.834 536.283 473.05 536.283C605.283 536.283 712.475 414.579 712.475 264.467C712.475 223.426 704.441 184.504 690.083 149.617Z" fill="#828991"/>
+    <path d="M477.546 168.932C633.402 168.932 709.638 238.108 712.834 376.067C716.031 514.01 666.136 618.313 477.546 618.313C288.973 618.313 237.164 528.095 238.429 376.067C239.711 224.04 321.707 168.932 477.546 168.932Z" fill="#412C23"/>
+    <path d="M426.283 434.613C416.284 443.092 403.344 448.202 389.208 448.202C375.072 448.202 362.132 443.092 352.133 434.613H426.283Z" fill="#008DD2"/>
+    <path d="M602.086 434.613C592.087 443.092 579.147 448.202 565.011 448.202C550.892 448.202 537.953 443.092 527.953 434.613H602.086Z" fill="#008DD2"/>
+    <path d="M719.552 1228.71C719.552 1228.71 837.41 1213.98 906.244 1266.95C975.096 1319.91 968.395 1403.32 895.903 1446.99C823.41 1490.68 718.355 1492.15 622.633 1478.09C526.894 1464 529.099 1442.1 369.243 1471.32C178.893 1506.1 10.7125 1474.96 0.918093 1375.46C-8.87633 1275.94 61.3427 1243.69 132.946 1237.09C204.55 1230.47 403.361 1247.36 456.333 1262.23C509.322 1277.1 719.552 1228.71 719.552 1228.71Z" fill="#EF7F1A"/>
+    <path d="M475.307 739.607C516.775 739.607 553.765 753.949 583.422 778.306C563.029 805.536 522.433 824.099 475.683 824.099C428.694 824.099 387.943 805.365 367.637 777.93C397.208 753.795 434.044 739.607 475.307 739.607Z" fill="#A4ACAE"/>
+    <path d="M537.013 747.316L546.585 751.47C547.08 751.692 546.345 752.103 546.841 752.342L555.371 756.444C555.866 756.683 554.943 757.367 555.422 757.658C571.079 767.298 585.643 778.922 598.565 792.648C575.336 965.751 665.827 1157.67 475.306 1171.02C393.771 1176.75 322.339 1107.27 299.4 1026.88C295.947 1014.77 299.177 1004.35 297.536 991.271C291.263 985.305 289.297 976.673 289.109 970.725C289.075 969.545 299.912 968.434 300.545 968.588C297.622 956.247 289.981 941.564 293.109 917.172C395.874 896.455 497.681 831.569 537.013 747.316Z" fill="#EC691F"/>
+  </svg>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>Interactive · Same data, four lenses</div>
+  <h1>The chart, but <em>statistically smarter</em></h1>
+  <p class="hero-sub">Seaborn sits on top of matplotlib with one big idea: charts <em>are</em> statistics. Pass it a column and it builds a distribution; pass it two and it shows their relationship; pass it a whole table and it lays out every pairwise scatter in a grid. You stop tweaking pixels and start asking real questions of the data.</p>
+</section>
+
+<section class="case-study">
+  <div class="case-study-card">
+    <div class="case-study-icon">🏨</div>
+    <div class="case-study-content">
+      <div class="case-study-label">Your case study for today</div>
+      <h2>You're analysing 2,400 stays at <em>Suvarna Hotels</em> — a 7-city Indian chain</h2>
+      <p>Operations wants to know: which guest behaviours drive satisfaction, which cities feel different, and what does the "typical" room rate actually look like across the network. You have one table — guest_id, city, length_of_stay, room_rate, review_score, age, room_type — and four very different questions to answer.</p>
+    </div>
+  </div>
+</section>
+
+<div class="lessons">
+
+  <!-- LESSON 1 — DISTRIBUTIONS -->
+  <section class="lesson" id="lesson-dist">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">1</span>Distribution plots</div>
+      <h2>One column, four windows into its shape</h2>
+      <p class="lesson-intro">A column of numbers has a <em>shape</em> — where most values cluster, where the tails go, whether it's symmetric or skewed. Seaborn gives you four standard ways to see that shape, each useful for a slightly different question.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Same 800 nightly rates, four lenses:</strong> <code>histplot</code> = bins, gives you raw counts; <code>kdeplot</code> = smooth curve, shows the underlying shape; <code>ecdfplot</code> = cumulative, answers "what % fall below ₹X?"; <code>rugplot</code> = tick marks at every individual point, no aggregation. Click tabs to switch.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Switch lenses — same data, different questions answered</div>
+
+        <div class="tab-row">
+          <div class="tab active" data-d="hist" onclick="setDist('hist',this)">histplot</div>
+          <div class="tab" data-d="kde" onclick="setDist('kde',this)">kdeplot</div>
+          <div class="tab" data-d="ecdf" onclick="setDist('ecdf',this)">ecdfplot</div>
+          <div class="tab" data-d="rug" onclick="setDist('rug',this)">rugplot + hist</div>
+        </div>
+
+        <div class="slider-row" id="binsRow">
+          <label>bins =</label>
+          <input type="range" id="binsSlide" min="6" max="60" value="20" oninput="renderDist()">
+          <div class="slider-val"><span id="binsVal">20</span></div>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-card-title" id="distTitle">Room rate distribution (₹/night, n=800)</div>
+          <div class="plot-card-sub" id="distSub">Histogram — counts per ₹250 bin</div>
+          <svg id="distSvg" viewBox="0 0 700 280" preserveAspectRatio="xMidYMid meet" style="width:100%;height:280px"></svg>
+        </div>
+
+        <div class="cat-readout" id="distNote"><strong>Why histplot:</strong> the fastest way to see "what's typical and what's rare". Each bar shows how many nights fell in that price band.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeDist',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeDist"><span class="kw">import</span> seaborn <span class="kw">as</span> sns
+
+<span class="com"># Histogram with chosen bin count</span>
+sns.<span class="fn">histplot</span>(df[<span class="str">'room_rate'</span>], bins=<span class="num">20</span>, color=<span class="str">'#E87A2E'</span>)
+
+<span class="com"># Kernel density — smooth alternative to histogram</span>
+sns.<span class="fn">kdeplot</span>(df[<span class="str">'room_rate'</span>], fill=<span class="kw">True</span>)
+
+<span class="com"># Empirical CDF — answers "what % fall below value X?"</span>
+sns.<span class="fn">ecdfplot</span>(df[<span class="str">'room_rate'</span>])
+
+<span class="com"># Combine — histogram + rug for individual observations</span>
+sns.<span class="fn">histplot</span>(df[<span class="str">'room_rate'</span>], kde=<span class="kw">True</span>)
+sns.<span class="fn">rugplot</span>(df[<span class="str">'room_rate'</span>], color=<span class="str">'#2B2D42'</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Slide bins to 6, then to 50 — notice anything?</h4>
+        <p>Too few bins hides structure (one big mountain). Too many shows noise (every bar a spike). The "right" number is between. <code>kdeplot</code> sidesteps the choice by smoothing — useful when you want shape, not counts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 2 — CORRELATION HEATMAP -->
+  <section class="lesson" id="lesson-heat">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">2</span>Correlation heatmaps</div>
+      <h2>Every pair of columns, ranked by how much they move together</h2>
+      <p class="lesson-intro">Correlation goes from −1 (perfect inverse: one rises, the other falls) to +1 (lockstep). A heatmap shows the whole pairwise matrix at a glance. Hot red = strong positive, deep blue = strong negative, pale = uncorrelated.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>How to read it:</strong> diagonal is always 1 (a column perfectly correlates with itself). Off-diagonal cells show the real relationships. Click any non-diagonal cell to see the underlying scatter — the heatmap summarises, the scatter shows you why.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Click any non-diagonal cell — see the actual relationship</div>
+
+        <div class="heat-wrap">
+          <div>
+            <div class="heat-grid" id="heatGrid"></div>
+            <div class="heat-legend">
+              <span>−1</span>
+              <div class="heat-legend-bar"></div>
+              <span>+1</span>
+            </div>
+          </div>
+          <div class="heat-side">
+            <div class="heat-side-head">Pair detail</div>
+            <div class="heat-pair" id="heatPair">click a cell →</div>
+            <div class="heat-corr" id="heatCorr">—</div>
+            <svg id="heatScatter" class="heat-scatter" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="heat-note" id="heatNote">Click any non-diagonal cell on the left to see the scatter plot and the business-meaning of that relationship.</div>
+          </div>
+        </div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeHeat',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeHeat"><span class="com"># The one-liner that creates the matrix</span>
+corr = df[[<span class="str">'room_rate'</span>, <span class="str">'review_score'</span>, <span class="str">'length_of_stay'</span>,
+           <span class="str">'age'</span>, <span class="str">'loyalty_pts'</span>]].<span class="fn">corr</span>()
+
+<span class="com"># The plot — diverging colormap, annotated cells</span>
+sns.<span class="fn">heatmap</span>(corr, annot=<span class="kw">True</span>, fmt=<span class="str">'.2f'</span>,
+            cmap=<span class="str">'RdBu_r'</span>, center=<span class="num">0</span>, vmin=-<span class="num">1</span>, vmax=<span class="num">1</span>,
+            square=<span class="kw">True</span>, linewidths=<span class="num">0.5</span>)
+
+<span class="com"># Tip: mask the upper triangle for cleaner reports</span>
+mask = np.<span class="fn">triu</span>(np.<span class="fn">ones_like</span>(corr, dtype=<span class="kw">bool</span>))
+sns.<span class="fn">heatmap</span>(corr, mask=mask, annot=<span class="kw">True</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>Correlation is not causation — but it's a hypothesis generator</h4>
+        <p>A strong correlation between loyalty points and review score doesn't <em>prove</em> loyalty drives satisfaction. It tells you to investigate. The heatmap is a starting question, not a conclusion. Click the pair, read the scatter, then ask "could a third variable be driving both?"</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 3 — PAIR PLOTS -->
+  <section class="lesson" id="lesson-pair">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">3</span>Pair plots</div>
+      <h2>Every column against every other, in one frame</h2>
+      <p class="lesson-intro">A <code>pairplot</code> is a grid of scatter plots — one panel for every pair of numeric columns, with the column's own distribution down the diagonal. It's the single fastest way to "see" an entire dataset before you commit to any specific analysis.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Reading the grid:</strong> off-diagonal = scatter of (column-on-x, column-on-y). Diagonal = the column's own histogram. Patterns that pop visually — a U-shape, an L-shape, a tight diagonal — point you to the right next question. Pick which columns to include with the chips below.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Toggle columns — the grid rebuilds with only the chosen variables</div>
+
+        <div class="pair-vars">
+          <label>vars =</label>
+          <div class="pchip on" data-v="room_rate"     onclick="togPair('room_rate',this)"><span class="pcheck"></span>room_rate</div>
+          <div class="pchip on" data-v="review_score"  onclick="togPair('review_score',this)"><span class="pcheck"></span>review_score</div>
+          <div class="pchip on" data-v="length_of_stay" onclick="togPair('length_of_stay',this)"><span class="pcheck"></span>length_of_stay</div>
+          <div class="pchip"    data-v="age"           onclick="togPair('age',this)"><span class="pcheck"></span>age</div>
+          <div class="pchip"    data-v="loyalty_pts"   onclick="togPair('loyalty_pts',this)"><span class="pcheck"></span>loyalty_pts</div>
+        </div>
+
+        <div class="plot-card">
+          <div class="plot-card-title">sns.pairplot(df)</div>
+          <div class="plot-card-sub">Diagonal = histogram of that column · Off-diagonal = scatter of the pair</div>
+          <div class="pair-grid" id="pairGrid"></div>
+        </div>
+
+        <div class="cat-readout" id="pairNote"><strong>What to look for:</strong> any panel showing a clear diagonal trend, U-shape, or cluster. Those are the variables to study further. The diagonal histograms tell you each column's individual shape.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codePair',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codePair"><span class="com"># The whole dataset in one frame</span>
+sns.<span class="fn">pairplot</span>(df)
+
+<span class="com"># Restrict to specific columns</span>
+sns.<span class="fn">pairplot</span>(df, vars=[<span class="str">'room_rate'</span>, <span class="str">'review_score'</span>, <span class="str">'length_of_stay'</span>])
+
+<span class="com"># Colour by a category — instantly see if the relationship differs by city</span>
+sns.<span class="fn">pairplot</span>(df, hue=<span class="str">'city'</span>, vars=[<span class="str">'room_rate'</span>, <span class="str">'review_score'</span>])
+
+<span class="com"># Replace diagonal histograms with KDE curves</span>
+sns.<span class="fn">pairplot</span>(df, diag_kind=<span class="str">'kde'</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The "five minutes before any analysis" habit</h4>
+        <p>Whenever you get a new dataset, run a pairplot on the numeric columns before doing anything else. It takes one line, takes five seconds to read, and routinely surfaces relationships and outliers you'd otherwise miss for days.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON 4 — CATEGORICAL -->
+  <section class="lesson" id="lesson-cat">
+    <div class="lesson-head">
+      <div class="lesson-num"><span class="lesson-num-circle">4</span>Categorical analysis</div>
+      <h2>Comparing groups — five plots, one question, escalating detail</h2>
+      <p class="lesson-intro">"Are Mumbai guests more satisfied than Delhi guests?" is a categorical question. Seaborn offers a family of plots to answer it, each revealing more about the underlying distribution. Use the right one for your audience.</p>
+    </div>
+    <div class="lesson-body">
+      <div class="explain">
+        <strong>Reading the same data five ways:</strong> review_score by city. <code>barplot</code> shows just the mean. <code>boxplot</code> adds the spread. <code>violinplot</code> adds the shape. <code>stripplot</code> shows every point. <code>swarmplot</code> shows every point without overlap. As you escalate, you trade simplicity for honesty.
+      </div>
+
+      <div class="demo">
+        <div class="demo-title">Cycle through plot types — watch the same comparison reveal more or less</div>
+
+        <div class="cat-tabs">
+          <div class="tab active" data-c="bar"     onclick="setCat('bar',this)">barplot</div>
+          <div class="tab" data-c="box"     onclick="setCat('box',this)">boxplot</div>
+          <div class="tab" data-c="violin"  onclick="setCat('violin',this)">violinplot</div>
+          <div class="tab" data-c="strip"   onclick="setCat('strip',this)">stripplot</div>
+          <div class="tab" data-c="swarm"   onclick="setCat('swarm',this)">swarmplot</div>
+        </div>
+
+        <div class="cat-svg-wrap">
+          <div class="plot-card-title">Review score by city — 2,400 stays</div>
+          <div class="plot-card-sub" id="catSub">Bar: mean review score per city, with 95% confidence bars</div>
+          <svg id="catSvg" class="cat-svg" viewBox="0 0 700 300" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div class="cat-readout" id="catNote"><strong>What barplot tells you:</strong> the mean and a confidence interval — quick comparison, almost no information about spread. Easy to read; easy to mislead with.</div>
+
+        <div class="code-toggle">
+          <button class="code-toggle-btn" onclick="toggleCode('codeCat',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            See the Python
+          </button>
+          <div class="code-block" id="codeCat"><span class="com"># The same comparison, five increasing levels of honesty</span>
+sns.<span class="fn">barplot</span>(data=df,    x=<span class="str">'city'</span>, y=<span class="str">'review_score'</span>)     <span class="com"># mean + error bars</span>
+sns.<span class="fn">boxplot</span>(data=df,    x=<span class="str">'city'</span>, y=<span class="str">'review_score'</span>)     <span class="com"># quartiles, outliers</span>
+sns.<span class="fn">violinplot</span>(data=df, x=<span class="str">'city'</span>, y=<span class="str">'review_score'</span>)     <span class="com"># full shape</span>
+sns.<span class="fn">stripplot</span>(data=df,  x=<span class="str">'city'</span>, y=<span class="str">'review_score'</span>)     <span class="com"># every point (jittered)</span>
+sns.<span class="fn">swarmplot</span>(data=df,  x=<span class="str">'city'</span>, y=<span class="str">'review_score'</span>)     <span class="com"># every point (non-overlap)</span>
+
+<span class="com"># Overlay — show the shape AND every individual point</span>
+sns.<span class="fn">violinplot</span>(data=df, x=<span class="str">'city'</span>, y=<span class="str">'review_score'</span>, inner=<span class="kw">None</span>)
+sns.<span class="fn">stripplot</span>(data=df,  x=<span class="str">'city'</span>, y=<span class="str">'review_score'</span>, color=<span class="str">'k'</span>, alpha=<span class="num">0.4</span>)</div>
+        </div>
+      </div>
+
+      <div class="try-it">
+        <div class="try-it-label">💡 Try this</div>
+        <h4>The honest plot for the audience</h4>
+        <p>For a board summary, the barplot is fine. For an operations review where decisions depend on it, the boxplot or violinplot is more truthful — two cities with the same mean can have wildly different spreads. Pick the chart that helps the audience make a good decision, not the one that confirms your hypothesis.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer-nav">
+  <a href="05-matplotlib-fundamentals.html" class="footer-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+    <div>
+      <div class="footer-link-meta">Previous</div>
+      <div class="footer-link-title">← Matplotlib Fundamentals</div>
+    </div>
+  </a>
+  <a href="07-numpy-analysis.html" class="footer-link next">
+    <div>
+      <div class="footer-link-meta">Next up</div>
+      <div class="footer-link-title">NumPy for Analysis →</div>
+    </div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+</div>
+
+<footer class="footer-base">
+  Made for learners of every background · <span>MokshPath</span> · Interactive Foundations
+</footer>
+
+<script>
+function toggleCode(id, btn){
+  document.getElementById(id).classList.toggle('show');
+  btn.classList.toggle('open');
+}
+
+/* ========== seeded RNG for stable demo data ========== */
+function mulberry32(a){return function(){var t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ========== LESSON 1 — DISTRIBUTIONS ========== */
+// 800 nightly rates — right-skewed: most around 4-6k, a long tail to 18k
+let rates = (function(){
+  const r = mulberry32(7);
+  const out = [];
+  for(let i=0;i<800;i++){
+    // mixture: 80% normal around 5000, 15% around 8000, 5% long tail
+    const p = r();
+    let v;
+    if(p<0.80) v = 3000 + r()*4000;            // 3-7k
+    else if(p<0.95) v = 6500 + r()*4500;        // 6.5-11k
+    else v = 10000 + r()*8000;                  // tail
+    out.push(Math.round(v));
+  }
+  return out;
+})();
+
+let distType = 'hist';
+function setDist(t, btn){
+  distType = t;
+  document.querySelectorAll('[data-d]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('binsRow').style.display = (t==='hist'||t==='rug') ? 'grid' : 'none';
+  const subs = {
+    hist: 'Histogram — counts per ₹250 bin',
+    kde:  'Kernel density — smooth shape estimate',
+    ecdf: 'Cumulative — % of nights below ₹X',
+    rug:  'Histogram with rug marks at each individual point'
+  };
+  const notes = {
+    hist: '<strong>Why histplot:</strong> the fastest way to see "what\'s typical and what\'s rare". Each bar shows how many nights fell in that price band.',
+    kde:  '<strong>Why kdeplot:</strong> a smooth alternative — no bin-width to bicker about. Useful when comparing two distributions on the same axes.',
+    ecdf: '<strong>Why ecdfplot:</strong> answers "what percentage falls below ₹X?" directly. Trace the curve vertically at any rate, read the percentile.',
+    rug:  '<strong>Why rugplot:</strong> small ticks at every actual observation. Combined with a histogram, you see both the summary and the rawness.'
+  };
+  document.getElementById('distSub').textContent = subs[t];
+  document.getElementById('distNote').innerHTML = notes[t];
+  renderDist();
+}
+function renderDist(){
+  const bins = +document.getElementById('binsSlide').value;
+  document.getElementById('binsVal').textContent = bins;
+  const svg = document.getElementById('distSvg');
+  const W=700, H=280, pad={l:55,r:30,t:30,b:50};
+  const iw = W-pad.l-pad.r, ih = H-pad.t-pad.b;
+  const minR = 2000, maxR = 18000;
+  const xFor = v => pad.l + (v-minR)/(maxR-minR) * iw;
+
+  let html='';
+  // axes
+  html += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9597A6" stroke-width="1"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#9597A6" stroke-width="1"/>`;
+  // x ticks
+  [2000,5000,8000,11000,14000,17000].forEach(v=>{
+    html += `<line x1="${xFor(v)}" y1="${H-pad.b}" x2="${xFor(v)}" y2="${H-pad.b+4}" stroke="#9597A6" stroke-width="1"/>`;
+    html += `<text x="${xFor(v)}" y="${H-pad.b+18}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">₹${v/1000}k</text>`;
+  });
+  html += `<text x="${pad.l+iw/2}" y="${H-10}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9597A6">room_rate (₹/night)</text>`;
+
+  if(distType==='hist' || distType==='rug'){
+    // compute histogram
+    const counts = new Array(bins).fill(0);
+    const binW = (maxR-minR)/bins;
+    rates.forEach(v=>{
+      const idx = Math.min(bins-1, Math.max(0, Math.floor((v-minR)/binW)));
+      counts[idx]++;
+    });
+    const maxC = Math.max(...counts);
+    const barW = iw/bins;
+    counts.forEach((c,i)=>{
+      const h = (c/maxC)*ih;
+      const x = pad.l + i*barW;
+      const y = H-pad.b - h;
+      html += `<rect x="${x+0.5}" y="${y}" width="${barW-1}" height="${h}" fill="#E87A2E" opacity="0.85"/>`;
+    });
+    // y ticks
+    [0, Math.round(maxC/2), maxC].forEach(v=>{
+      const y = H-pad.b - (v/maxC)*ih;
+      html += `<text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${v}</text>`;
+    });
+    html += `<text x="14" y="${pad.t+ih/2}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9597A6" transform="rotate(-90 14 ${pad.t+ih/2})">count</text>`;
+
+    if(distType==='rug'){
+      // rug ticks at every 20th point to avoid clutter
+      for(let i=0;i<rates.length;i+=4){
+        const x = xFor(rates[i]);
+        html += `<line x1="${x}" y1="${H-pad.b}" x2="${x}" y2="${H-pad.b+8}" stroke="#2B2D42" stroke-width="0.6" opacity="0.4"/>`;
+      }
+    }
+  } else if(distType==='kde'){
+    // KDE: sliding window count smoothed
+    const samples = 100;
+    const bandwidth = (maxR-minR)/20;
+    const dens = [];
+    for(let i=0;i<samples;i++){
+      const x = minR + (i/(samples-1))*(maxR-minR);
+      let d = 0;
+      rates.forEach(v=>{
+        const u = (x-v)/bandwidth;
+        d += Math.exp(-0.5*u*u);
+      });
+      dens.push(d);
+    }
+    const maxD = Math.max(...dens);
+    const pts = dens.map((d,i)=>{
+      const x = pad.l + (i/(samples-1))*iw;
+      const y = H-pad.b - (d/maxD)*ih;
+      return `${x},${y}`;
+    });
+    // filled area
+    html += `<polygon points="${pad.l},${H-pad.b} ${pts.join(' ')} ${W-pad.r},${H-pad.b}" fill="#E87A2E" opacity="0.25"/>`;
+    html += `<polyline points="${pts.join(' ')}" stroke="#E87A2E" stroke-width="2.5" fill="none"/>`;
+    html += `<text x="14" y="${pad.t+ih/2}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9597A6" transform="rotate(-90 14 ${pad.t+ih/2})">density</text>`;
+  } else if(distType==='ecdf'){
+    const sorted = [...rates].sort((a,b)=>a-b);
+    const pts = sorted.map((v,i)=>`${xFor(v)},${H-pad.b - (i/(sorted.length-1))*ih}`);
+    html += `<polyline points="${pts.join(' ')}" stroke="#E87A2E" stroke-width="2.5" fill="none"/>`;
+    [0,0.25,0.5,0.75,1].forEach(p=>{
+      const y = H-pad.b - p*ih;
+      html += `<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="#E5DDD4" stroke-width="0.5" stroke-dasharray="3,3"/>`;
+      html += `<text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${Math.round(p*100)}%</text>`;
+    });
+    html += `<text x="14" y="${pad.t+ih/2}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9597A6" transform="rotate(-90 14 ${pad.t+ih/2})">cumulative %</text>`;
+  }
+
+  svg.innerHTML = html;
+}
+renderDist();
+
+/* ========== LESSON 2 — CORRELATION HEATMAP ========== */
+// hand-tuned realistic correlation matrix (5x5)
+const heatCols = ['room_rate','review_score','length_of_stay','age','loyalty_pts'];
+const heatMat = [
+  [ 1.00,  0.42,  0.18,  0.31,  0.55],
+  [ 0.42,  1.00,  0.61, -0.08,  0.74],
+  [ 0.18,  0.61,  1.00,  0.22,  0.68],
+  [ 0.31, -0.08,  0.22,  1.00,  0.45],
+  [ 0.55,  0.74,  0.68,  0.45,  1.00]
+];
+const heatNotes = {
+  'review_score|loyalty_pts':   'Strong positive: loyalty programme members rate higher — likely because frequent guests learn to use the property well.',
+  'length_of_stay|review_score':'Moderate positive: longer stays correlate with higher reviews. Could be selection bias (happy guests stay longer).',
+  'length_of_stay|loyalty_pts': 'Strong positive: loyalty members stay longer per trip. Drives revenue per guest.',
+  'room_rate|loyalty_pts':      'Moderate positive: higher-paying guests are also more loyal — premium customers stick around.',
+  'room_rate|review_score':     'Moderate positive: premium rooms tend to score better, but not overwhelmingly. Not all "expensive" feels worth it.',
+  'age|review_score':           'Near zero: age does NOT predict satisfaction. Targeting by age would be wasted.',
+  'age|length_of_stay':         'Weak positive: older guests stay slightly longer on average.',
+  'age|loyalty_pts':            'Moderate positive: loyalty accumulates with age — older guests have had more stays.',
+  'room_rate|length_of_stay':   'Weak positive: longer stays correlate slightly with higher rates (suites, perhaps).',
+  'room_rate|age':              'Moderate positive: older guests book higher-rate rooms more often.'
+};
+
+function pairKey(a,b){
+  const [x,y] = [a,b].sort();
+  return `${x}|${y}`;
+}
+function corrColor(v){
+  // -1 blue, 0 white, +1 red
+  if(v>=0){
+    const t = v;
+    const r = Math.round(255 - (255-229)*t);
+    const g = Math.round(255 - (255-72)*t);
+    const b = Math.round(255 - (255-77)*t);
+    return `rgb(${r},${g},${b})`;
+  } else {
+    const t = -v;
+    const r = Math.round(255 - (255-59)*t);
+    const g = Math.round(255 - (255-125)*t);
+    const b = Math.round(255 - (255-216)*t);
+    return `rgb(${r},${g},${b})`;
+  }
+}
+
+let heatSel = null;
+function renderHeat(){
+  const g = document.getElementById('heatGrid');
+  const n = heatCols.length;
+  g.style.gridTemplateColumns = `60px repeat(${n}, 1fr)`;
+  let html = `<div class="heat-cell label"></div>`;
+  heatCols.forEach(c=>{
+    html += `<div class="heat-cell label">${c.slice(0,8)}</div>`;
+  });
+  heatCols.forEach((row,i)=>{
+    html += `<div class="heat-cell label">${row.slice(0,8)}</div>`;
+    heatCols.forEach((col,j)=>{
+      const v = heatMat[i][j];
+      const isDiag = i===j;
+      if(isDiag){
+        html += `<div class="heat-cell diag">1.00</div>`;
+      } else {
+        const bg = corrColor(v);
+        const txtColor = Math.abs(v)>0.6 ? '#fff' : '#2B2D42';
+        const sel = heatSel && heatSel[0]===i && heatSel[1]===j ? ' selected' : '';
+        html += `<div class="heat-cell${sel}" style="background:${bg};color:${txtColor}" onclick="selectHeat(${i},${j})">${v.toFixed(2)}</div>`;
+      }
+    });
+  });
+  g.innerHTML = html;
+}
+function selectHeat(i,j){
+  heatSel = [i,j];
+  renderHeat();
+  const a = heatCols[i], b = heatCols[j];
+  const v = heatMat[i][j];
+  document.getElementById('heatPair').textContent = `${a}  vs  ${b}`;
+  const corr = document.getElementById('heatCorr');
+  corr.textContent = v.toFixed(2);
+  corr.className = 'heat-corr ' + (v>0.2?'pos':v<-0.2?'neg':'');
+
+  // synth scatter that looks consistent with the correlation
+  const r = mulberry32((i+1)*97 + (j+1)*13);
+  const sv = document.getElementById('heatScatter');
+  const W=200,H=140,pad=12;
+  let html = `<line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#9597A6" stroke-width="0.8"/>`;
+  html += `<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#9597A6" stroke-width="0.8"/>`;
+  for(let k=0;k<60;k++){
+    const x = r();
+    let y;
+    if(v>=0) y = v*x + (1-v)*r();
+    else y = (1+v)*r() + (-v)*(1-x);
+    const px = pad + x*(W-2*pad);
+    const py = H-pad - y*(H-2*pad);
+    html += `<circle cx="${px}" cy="${py}" r="2.5" fill="#E87A2E" opacity="0.6"/>`;
+  }
+  sv.innerHTML = html;
+
+  document.getElementById('heatNote').innerHTML = heatNotes[pairKey(a,b)] || 'Look at the scatter shape — that\'s what the correlation number is summarising.';
+}
+renderHeat();
+selectHeat(1,4); // start with review_score x loyalty_pts as the headline pair
+
+/* ========== LESSON 3 — PAIR PLOTS ========== */
+const allVars = ['room_rate','review_score','length_of_stay','age','loyalty_pts'];
+let pairOn = new Set(['room_rate','review_score','length_of_stay']);
+
+// reuse heatMat for shape; index in allVars matches heatCols
+function corrBetween(a,b){
+  return heatMat[allVars.indexOf(a)][allVars.indexOf(b)];
+}
+
+function togPair(v, el){
+  if(pairOn.has(v)){
+    if(pairOn.size <= 2) return; // need at least 2
+    pairOn.delete(v);
+  } else {
+    if(pairOn.size >= 4) return; // cap at 4 for layout
+    pairOn.add(v);
+  }
+  el.classList.toggle('on');
+  renderPair();
+}
+function renderPair(){
+  const vars = allVars.filter(v=>pairOn.has(v));
+  const n = vars.length;
+  const grid = document.getElementById('pairGrid');
+  grid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  let html = '';
+  vars.forEach((vy, i)=>{
+    vars.forEach((vx, j)=>{
+      const isDiag = i===j;
+      if(isDiag){
+        // mini histogram
+        const r = mulberry32(allVars.indexOf(vy)*101 + 5);
+        const bars = 10;
+        const counts = [];
+        for(let k=0;k<bars;k++){
+          // bell-ish shape with variance
+          const center = (k - bars/2)/bars;
+          counts.push(Math.max(0.05, 0.9 - Math.abs(center)*1.6 + r()*0.3));
+        }
+        const W=100, H=80, pad=8;
+        const maxC = Math.max(...counts);
+        const barW = (W-2*pad)/bars;
+        let sv = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+        counts.forEach((c,k)=>{
+          const h = (c/maxC)*(H-2*pad);
+          sv += `<rect x="${pad+k*barW+0.5}" y="${H-pad-h}" width="${barW-1}" height="${h}" fill="#E87A2E" opacity="0.8"/>`;
+        });
+        sv += `</svg>`;
+        html += `<div class="pair-mini diag"><div class="pair-mini-lab">${vy.slice(0,9)}</div>${sv}</div>`;
+      } else {
+        // scatter based on correlation
+        const c = corrBetween(vx, vy);
+        const r = mulberry32(allVars.indexOf(vx)*31 + allVars.indexOf(vy)*47);
+        const W=100, H=80, pad=8;
+        let sv = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+        for(let k=0;k<40;k++){
+          const x = r();
+          let y;
+          if(c>=0) y = c*x + (1-c)*r();
+          else y = (1+c)*r() + (-c)*(1-x);
+          const px = pad + x*(W-2*pad);
+          const py = H-pad - y*(H-2*pad);
+          sv += `<circle cx="${px}" cy="${py}" r="1.8" fill="#3B7DD8" opacity="0.55"/>`;
+        }
+        sv += `</svg>`;
+        html += `<div class="pair-mini"><div class="pair-mini-lab">${vx.slice(0,5)} × ${vy.slice(0,5)}</div>${sv}</div>`;
+      }
+    });
+  });
+  grid.innerHTML = html;
+}
+renderPair();
+
+/* ========== LESSON 4 — CATEGORICAL ========== */
+const cities = ['Mumbai','Bengaluru','Delhi','Pune','Jaipur','Goa','Chennai'];
+// generate synthetic review_scores per city
+const catData = {};
+const cityMeans = {Mumbai:4.2, Bengaluru:4.4, Delhi:3.8, Pune:4.1, Jaipur:4.3, Goa:4.6, Chennai:4.0};
+const citySpreads = {Mumbai:0.45, Bengaluru:0.35, Delhi:0.6, Pune:0.4, Jaipur:0.38, Goa:0.3, Chennai:0.55};
+cities.forEach((c, ci)=>{
+  const r = mulberry32(ci*191 + 3);
+  const arr = [];
+  const m = cityMeans[c], s = citySpreads[c];
+  for(let k=0;k<60;k++){
+    // bounded gaussian-ish via mean of 4 uniforms
+    let g = (r()+r()+r()+r())/4 - 0.5;
+    arr.push(Math.max(1, Math.min(5, m + g*2*s)));
+  }
+  catData[c] = arr;
+});
+
+let catType = 'bar';
+function setCat(t, btn){
+  catType = t;
+  document.querySelectorAll('[data-c]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const subs = {
+    bar:'Bar: mean review score per city, with 95% confidence bars',
+    box:'Box: quartiles, median line, whiskers, and outlier dots',
+    violin:'Violin: full distribution shape per city — width = density',
+    strip:'Strip: every single guest review, jittered to avoid overlap',
+    swarm:'Swarm: every review point, spread out so none overlap'
+  };
+  const notes = {
+    bar:'<strong>What barplot tells you:</strong> the mean and a confidence interval — quick comparison, almost no information about spread. Easy to read; easy to mislead with.',
+    box:'<strong>What boxplot tells you:</strong> the median (line in box), the middle 50% (the box), the range (whiskers), and outliers (dots beyond). Far more honest than a bar.',
+    violin:'<strong>What violinplot tells you:</strong> the full shape. Two cities with the same median can have wildly different distributions — bimodal, skewed, tight, or spread.',
+    strip:'<strong>What stripplot tells you:</strong> every single review. Useful for small samples; cluttered when n is large. Often paired with boxplot or violinplot.',
+    swarm:'<strong>What swarmplot tells you:</strong> same as strip, but points don\'t overlap — so the width of each cluster shows density. Best for medium-sized samples.'
+  };
+  document.getElementById('catSub').textContent = subs[t];
+  document.getElementById('catNote').innerHTML = notes[t];
+  renderCat();
+}
+function renderCat(){
+  const svg = document.getElementById('catSvg');
+  const W=700, H=300, pad={l:55,r:30,t:30,b:50};
+  const iw = W-pad.l-pad.r, ih = H-pad.t-pad.b;
+  const minV=1, maxV=5;
+  const yFor = v => pad.t + (1 - (v-minV)/(maxV-minV)) * ih;
+  const slot = iw/cities.length;
+
+  let html = '';
+  // y axis
+  html += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#9597A6"/>`;
+  [1,2,3,4,5].forEach(v=>{
+    html += `<line x1="${pad.l}" y1="${yFor(v)}" x2="${W-pad.r}" y2="${yFor(v)}" stroke="#E5DDD4" stroke-width="0.8" stroke-dasharray="3,3"/>`;
+    html += `<text x="${pad.l-8}" y="${yFor(v)+4}" text-anchor="end" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${v.toFixed(1)}</text>`;
+  });
+  html += `<text x="14" y="${H/2}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#9597A6" transform="rotate(-90 14 ${H/2})">review_score</text>`;
+
+  cities.forEach((c, ci)=>{
+    const data = catData[c];
+    const cx = pad.l + slot*ci + slot/2;
+    const sorted = [...data].sort((a,b)=>a-b);
+    const q1 = sorted[Math.floor(sorted.length*0.25)];
+    const med = sorted[Math.floor(sorted.length*0.5)];
+    const q3 = sorted[Math.floor(sorted.length*0.75)];
+    const mn = Math.min(...sorted), mx = Math.max(...sorted);
+    const mean = data.reduce((a,b)=>a+b,0)/data.length;
+    const std = Math.sqrt(data.reduce((a,b)=>a+(b-mean)**2,0)/data.length);
+
+    // x label
+    html += `<text x="${cx}" y="${H-pad.b+18}" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6B6D7B">${c}</text>`;
+
+    if(catType==='bar'){
+      const barW = slot*0.5;
+      const yMean = yFor(mean);
+      const yBase = H-pad.b;
+      html += `<rect x="${cx-barW/2}" y="${yMean}" width="${barW}" height="${yBase-yMean}" fill="#E87A2E" opacity="0.85"/>`;
+      // CI bars (1.96*sem)
+      const sem = std/Math.sqrt(data.length);
+      const yHi = yFor(mean + 1.96*sem), yLo = yFor(mean - 1.96*sem);
+      html += `<line x1="${cx}" y1="${yHi}" x2="${cx}" y2="${yLo}" stroke="#2B2D42" stroke-width="1.5"/>`;
+      html += `<line x1="${cx-6}" y1="${yHi}" x2="${cx+6}" y2="${yHi}" stroke="#2B2D42" stroke-width="1.5"/>`;
+      html += `<line x1="${cx-6}" y1="${yLo}" x2="${cx+6}" y2="${yLo}" stroke="#2B2D42" stroke-width="1.5"/>`;
+    } else if(catType==='box'){
+      const boxW = slot*0.35;
+      html += `<rect x="${cx-boxW/2}" y="${yFor(q3)}" width="${boxW}" height="${yFor(q1)-yFor(q3)}" fill="#FFF7EC" stroke="#E87A2E" stroke-width="1.5"/>`;
+      html += `<line x1="${cx-boxW/2}" y1="${yFor(med)}" x2="${cx+boxW/2}" y2="${yFor(med)}" stroke="#E87A2E" stroke-width="2.5"/>`;
+      // whiskers
+      html += `<line x1="${cx}" y1="${yFor(q3)}" x2="${cx}" y2="${yFor(mx)}" stroke="#2B2D42" stroke-width="1"/>`;
+      html += `<line x1="${cx}" y1="${yFor(q1)}" x2="${cx}" y2="${yFor(mn)}" stroke="#2B2D42" stroke-width="1"/>`;
+      html += `<line x1="${cx-boxW/3}" y1="${yFor(mx)}" x2="${cx+boxW/3}" y2="${yFor(mx)}" stroke="#2B2D42"/>`;
+      html += `<line x1="${cx-boxW/3}" y1="${yFor(mn)}" x2="${cx+boxW/3}" y2="${yFor(mn)}" stroke="#2B2D42"/>`;
+    } else if(catType==='violin'){
+      // violin: KDE width per y
+      const steps = 24;
+      const path = [];
+      const back = [];
+      const bw = 0.3;
+      for(let s=0;s<=steps;s++){
+        const y = minV + (s/steps)*(maxV-minV);
+        let d=0;
+        data.forEach(v=>{
+          const u = (y-v)/bw;
+          d += Math.exp(-0.5*u*u);
+        });
+        d /= data.length;
+        const w = d * slot * 1.6;
+        const py = yFor(y);
+        path.push(`${cx + w},${py}`);
+        back.unshift(`${cx - w},${py}`);
+      }
+      html += `<polygon points="${path.concat(back).join(' ')}" fill="#E87A2E" opacity="0.55" stroke="#E87A2E" stroke-width="1.2"/>`;
+      // median dot
+      html += `<circle cx="${cx}" cy="${yFor(med)}" r="2.5" fill="#fff" stroke="#2B2D42" stroke-width="1.5"/>`;
+    } else if(catType==='strip' || catType==='swarm'){
+      const r = mulberry32(ci*333+7);
+      // for swarm, deterministic spread by value
+      data.forEach((v, k)=>{
+        let dx;
+        if(catType==='strip'){
+          dx = (r()-0.5) * slot * 0.4;
+        } else {
+          // group by value-band, alternate sides
+          const band = Math.floor((v-minV)/(maxV-minV)*15);
+          dx = ((k % (2*band+3)) - band) * 2;
+        }
+        html += `<circle cx="${cx+dx}" cy="${yFor(v)}" r="2" fill="#E87A2E" opacity="0.55"/>`;
+      });
+    }
+  });
+  svg.innerHTML = html;
+}
+renderCat();
+</script>
+</body>
+</html>
